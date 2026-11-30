@@ -294,6 +294,33 @@ def with_dm_cta(text):
     return lines[0] + "\n\n" + DM_CTA + ("\n\n" + "\n".join(lines[1:]).strip() if len(lines) > 1 else "")
 
 
+def make_story(browser, cover_jpg, acc, out_dir):
+    """스토리용 1080x1920: 표지 + '새 게시물' 안내 + 댓글→DM 안내 → story.jpeg (캐러셀 *.jpg 와 섞이지 않게 확장자 다르게)"""
+    import base64
+    t = acc["theme"]
+    img = base64.b64encode(Path(cover_jpg).read_bytes()).decode()
+    html_ = f"""<!DOCTYPE html><html><head><meta charset="utf-8">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
+<style>*{{margin:0;padding:0;box-sizing:border-box}}
+body{{width:1080px;height:1920px;background:radial-gradient(circle at 50% 35%,{t['card']},{t['bg']} 70%);color:{t['text']};
+font-family:{FONT};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:48px;overflow:hidden}}
+.tag{{background:{t['accent']};color:{t['bg']};font-weight:900;font-size:46px;padding:16px 40px;border-radius:99px;letter-spacing:2px}}
+img{{width:860px;border-radius:36px;box-shadow:0 30px 80px rgba(0,0,0,.55);transform:rotate(-2deg)}}
+.t{{font-size:54px;font-weight:900;text-align:center;line-height:1.35}}
+.s{{font-size:38px;color:{t['sub']};font-weight:600;text-align:center;line-height:1.5}}
+.h{{font-size:44px;font-weight:900;color:{t['accent']}}}</style></head><body>
+<div class="tag">NEW 칼퇴 팁</div><img src="data:image/jpeg;base64,{img}">
+<div class="t">프로필에서 전체 보기 👆</div>
+<div class="s">댓글 아무거나 남기면<br>정리본을 DM으로 보내드려요 💬</div>
+<div class="h">{esc(acc['handle'])}</div></body></html>"""
+    pg = browser.new_page(viewport={"width": 1080, "height": 1920})
+    pg.set_content(html_, wait_until="networkidle")
+    f = out_dir / "story.jpeg"
+    pg.screenshot(path=str(f), type="jpeg", quality=92)
+    pg.close()
+    return f
+
+
 def render(json_path, browser):
     json_path = Path(json_path)
     key = json_path.parent.name
@@ -315,6 +342,7 @@ def render(json_path, browser):
         pg.screenshot(path=str(f), type="jpeg", quality=92)
         files.append(f)
     pg.close()
+    make_story(browser, files[0], acc, out_dir)
     caption = with_dm_cta(c["caption"]) + "\n\n" + " ".join("#" + h.lstrip("#") for h in c.get("hashtags", []))
     pages.build(c, acc)  # 정리본 페이지 p/<slug>/index.html (DM으로 보낼 링크)
     (out_dir / "caption.txt").write_text(caption, encoding="utf-8")

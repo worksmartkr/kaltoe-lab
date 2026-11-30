@@ -42,7 +42,7 @@ def host_images(folder: Path, key: str):
     dst = repo / rel
     dst.mkdir(parents=True, exist_ok=True)
     imgs = sorted(folder.glob("*.jpg"))
-    for f in imgs + list(folder.glob("reel.mp4")):
+    for f in imgs + list(folder.glob("reel.mp4")) + list(folder.glob("story.jpeg")):
         shutil.copy2(f, dst / f.name)
     subprocess.run(["git", "-C", str(repo), "add", "."], check=True)
     subprocess.run(["git", "-C", str(repo), "commit", "-m", f"add {rel.as_posix()}"], check=False)
@@ -55,7 +55,10 @@ def host_images(folder: Path, key: str):
     urls = [f"{base}/{rel.as_posix()}/{f.name}" for f in imgs]
     if (folder / "reel.mp4").exists():
         urls.append(f"{base}/{rel.as_posix()}/reel.mp4")
-    for u in urls:  # GitHub Pages 배포 대기 (보통 1~2분)
+    wait = list(urls)
+    if (folder / "story.jpeg").exists():
+        wait.append(f"{base}/{rel.as_posix()}/story.jpeg")
+    for u in wait:  # GitHub Pages 배포 대기 (보통 1~2분)
         for _ in range(100):
             if requests.head(u, timeout=10).status_code == 200:
                 break
@@ -116,6 +119,11 @@ def publish(folder, dry=False):
     log_post(key, folder.name, media_id, "carousel")
     print(f"게시 완료: {key} media_id={media_id}")
     first_comment(media_id, tok)
+    if (folder / "story.jpeg").exists():
+        try:  # 스토리 실패해도 캐러셀은 이미 올라감
+            publish_story(uid, tok, key, folder.name, urls[0].rsplit("/", 1)[0] + "/story.jpeg")
+        except SystemExit as e:
+            print(f"스토리 실패(캐러셀은 게시됨): {e}")
     if reel_url:
         try:
             publish_reel(uid, tok, key, folder.name, reel_url, caption)
@@ -132,6 +140,14 @@ def publish_reel(uid, tok, key, name, video_url, caption):
     log_post(key, name, media_id, "reel")
     print(f"릴스 게시 완료: {key} media_id={media_id}")
     first_comment(media_id, tok)
+
+
+def publish_story(uid, tok, key, name, image_url):
+    sid = post(f"{uid}/media", tok, media_type="STORIES", image_url=image_url)["id"]
+    wait_ready(sid, tok)
+    media_id = post(f"{uid}/media_publish", tok, creation_id=sid)["id"]
+    log_post(key, name, media_id, "story")
+    print(f"스토리 게시 완료: {key} media_id={media_id}")
 
 
 FIRST_COMMENTS = [
