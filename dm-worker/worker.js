@@ -160,7 +160,26 @@ async function handleMessage(env, m) {
   await graph(env, `${env.IG_USER_ID}/messages`, { recipient: { id: sender }, message: { text: LINK(offer) } });
 }
 
+// 매일 정시 게시: Cloudflare Cron(UTC 09:50 = KST 18:50)이 GitHub 워크플로를 바로 실행
+// 필요한 Secret: GH_DISPATCH_TOKEN (worksmartkr/kaltoe-lab, Actions: Read and write 권한 토큰)
+async function dispatchDaily(env) {
+  const r = await fetch("https://api.github.com/repos/worksmartkr/kaltoe-lab/actions/workflows/daily.yml/dispatches", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${env.GH_DISPATCH_TOKEN}`,
+      Accept: "application/vnd.github+json",
+      "User-Agent": "kaltoe-dm-cron",
+      "X-GitHub-Api-Version": "2022-11-28",
+    },
+    body: JSON.stringify({ ref: "main", inputs: { publish: true } }),
+  });
+  console.log("daily dispatch →", r.status, await r.text());
+}
+
 export default {
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(dispatchDaily(env));
+  },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (req.method === "GET") {
