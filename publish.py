@@ -119,11 +119,16 @@ def publish(folder, dry=False):
     log_post(key, folder.name, media_id, "carousel")
     print(f"게시 완료: {key} media_id={media_id}")
     first_comment(media_id, tok)
-    if (folder / "story.jpeg").exists():
+    # 2026-12 인스타 API 차단 이후 활동량 줄이기: 스토리는 STORY=1 일 때만, 릴스는 이틀에 한 번 (REEL_EVERY_DAY=1 이면 매일)
+    import datetime
+    if os.getenv("STORY") == "1" and (folder / "story.jpeg").exists():
         try:  # 스토리 실패해도 캐러셀은 이미 올라감
             publish_story(uid, tok, key, folder.name, urls[0].rsplit("/", 1)[0] + "/story.jpeg")
         except SystemExit as e:
             print(f"스토리 실패(캐러셀은 게시됨): {e}")
+    if reel_url and os.getenv("REEL_EVERY_DAY") != "1" and datetime.date.today().toordinal() % 2:
+        print("릴스는 이틀에 한 번 — 오늘은 건너뜀")
+        reel_url = None
     if reel_url:
         try:
             publish_reel(uid, tok, key, folder.name, reel_url, caption)
