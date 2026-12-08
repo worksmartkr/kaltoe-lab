@@ -164,9 +164,9 @@ FIRST_COMMENTS = [
 
 def first_comment(media_id, tok):
     """게시 직후 내 계정으로 첫 댓글 (댓글 유도). 실패해도 게시에는 영향 없음
-    2026-12 인스타 '행동 차단' 이후 기본 꺼둠 — 다시 켜려면 환경변수 FIRST_COMMENT=1"""
+    끄려면 환경변수 FIRST_COMMENT=0"""
     import random
-    if os.getenv("FIRST_COMMENT") != "1":
+    if os.getenv("FIRST_COMMENT") == "0":
         return
     try:
         r = requests.post(f"{API}/{media_id}/comments",
