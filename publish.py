@@ -95,6 +95,31 @@ def publish_reel_only(folder):
     publish_reel(uid, tok, key, folder.name, urls[-1], caption)
 
 
+def find_posted(uid, tok, caption, kind=None):
+    """캡션 첫 줄이 같은 최근 게시물 찾기 (kind: FEED / REELS / None)"""
+    first = caption.strip().split("\n")[0].strip()
+    try:
+        data = requests.get(f"{API}/{uid}/media", params={"fields": "id,caption,media_product_type", "limit": 15,
+                                                          "access_token": tok}, timeout=30).json().get("data", [])
+    except Exception:
+        return None
+    return next((m for m in data if (m.get("caption") or "").strip().split("\n")[0].strip() == first
+                 and (kind is None or m.get("media_product_type") == kind)), None)
+
+
+def publish_checked(uid, tok, cid, caption, kind):
+    """media_publish 가 오류를 돌려줘도 실제로 올라갔으면 성공으로 처리 (2026-12 인스타 가짜 403 대응)"""
+    try:
+        return post(f"{uid}/media_publish", tok, creation_id=cid)["id"]
+    except SystemExit as e:
+        time.sleep(10)
+        m = find_posted(uid, tok, caption, kind)
+        if m:
+            print(f"게시 응답은 오류였지만 실제로 올라감 → 성공 처리 ({kind} {m['id']})")
+            return m["id"]
+        raise e
+
+
 def publish(folder, dry=False):
     folder = Path(folder)
     key = folder.parent.name
@@ -106,18 +131,12 @@ def publish(folder, dry=False):
         print(f"[dry-run] {key}: {len(imgs)}장\n{caption}")
         return
     uid, tok = creds(key)
-    # 이미 올라간 글인지 확인 (인스타가 게시 후 오류를 돌려준 경우 같은 글을 또 올리지 않게)
-    first = caption.strip().split("\n")[0].strip()
-    try:
-        recent = requests.get(f"{API}/{uid}/media", params={"fields": "id,caption", "limit": 15, "access_token": tok},
-                              timeout=30).json().get("data", [])
-        dup = next((m for m in recent if (m.get("caption") or "").strip().split("\n")[0].strip() == first), None)
-    except Exception:
-        dup = None
+    # 이미 올라간 글이면 다시 올리지 않음 (run_daily 가 다음 글로 넘어감)
+    dup = find_posted(uid, tok, caption, "FEED")
     if dup:
-        print(f"이미 게시된 글 — 다시 올리지 않고 큐에서 넘김 (media_id={dup['id']})")
+        print(f"이미 게시된 글 — 건너뜀 (media_id={dup['id']})")
         log_post(key, folder.name, dup["id"], "carousel")
-        return
+        return "dup"
     urls = host_images(folder, key)
     reel_url = urls.pop() if urls[-1].endswith(".mp4") else None
     children = []
@@ -127,7 +146,7 @@ def publish(folder, dry=False):
         children.append(c)
     car = post(f"{uid}/media", tok, media_type="CAROUSEL", children=",".join(children), caption=caption)["id"]
     wait_ready(car, tok)
-    media_id = post(f"{uid}/media_publish", tok, creation_id=car)["id"]
+    media_id = publish_checked(uid, tok, car, caption, "FEED")
     log_post(key, folder.name, media_id, "carousel")
     print(f"게시 완료: {key} media_id={media_id}")
     first_comment(media_id, tok)
@@ -153,7 +172,7 @@ def publish_reel(uid, tok, key, name, video_url, caption):
     rid = post(f"{uid}/media", tok, media_type="REELS", video_url=video_url,
                caption=caption, share_to_feed="false")["id"]
     wait_ready(rid, tok, tries=100)  # 영상 처리 최대 약 5분
-    media_id = post(f"{uid}/media_publish", tok, creation_id=rid)["id"]
+    media_id = publish_checked(uid, tok, rid, caption, "REELS")
     log_post(key, name, media_id, "reel")
     print(f"릴스 게시 완료: {key} media_id={media_id}")
     first_comment(media_id, tok)

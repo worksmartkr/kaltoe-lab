@@ -55,15 +55,19 @@ with sync_playwright() as p:
             if a.skip_if_posted_today and posted_today(k):
                 print(f"[{k}] 오늘 이미 게시함 — 건너뜀")
                 continue
-            j = next_content(k)
-            out = render.render(j, b)
-            reel.make_reel(out)
-            if a.publish:
-                publish.publish(out)
-                if j.parent.parent.name == "queue":  # 게시 성공 후에만 큐에서 제거
+            for _ in range(5):  # 이미 올라간 글이면 다음 글로 넘어가서 다시 시도
+                j = next_content(k)
+                out = render.render(j, b)
+                reel.make_reel(out)
+                if not a.publish:
+                    break
+                res = publish.publish(out)
+                if j.parent.parent.name == "queue":  # 게시 성공(또는 이미 게시됨) 후에만 큐에서 제거
                     dst = ROOT / "content" / k / j.name
                     dst.parent.mkdir(parents=True, exist_ok=True)
                     shutil.move(j, dst)
+                if res != "dup":
+                    break
         except SystemExit as e:
             print(f"[{k}] 건너뜀: {e}")
     b.close()
