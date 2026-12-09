@@ -106,6 +106,18 @@ def publish(folder, dry=False):
         print(f"[dry-run] {key}: {len(imgs)}장\n{caption}")
         return
     uid, tok = creds(key)
+    # 이미 올라간 글인지 확인 (인스타가 게시 후 오류를 돌려준 경우 같은 글을 또 올리지 않게)
+    first = caption.strip().split("\n")[0].strip()
+    try:
+        recent = requests.get(f"{API}/{uid}/media", params={"fields": "id,caption", "limit": 15, "access_token": tok},
+                              timeout=30).json().get("data", [])
+        dup = next((m for m in recent if (m.get("caption") or "").strip().split("\n")[0].strip() == first), None)
+    except Exception:
+        dup = None
+    if dup:
+        print(f"이미 게시된 글 — 다시 올리지 않고 큐에서 넘김 (media_id={dup['id']})")
+        log_post(key, folder.name, dup["id"], "carousel")
+        return
     urls = host_images(folder, key)
     reel_url = urls.pop() if urls[-1].endswith(".mp4") else None
     children = []
