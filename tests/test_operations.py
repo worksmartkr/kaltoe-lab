@@ -172,3 +172,24 @@ def test_changed_reel_audio_never_reuses_previous_public_url(tmp_path, monkeypat
     new=publish.host_images(folder,'work')[-1]
     assert old != new
     assert old.endswith('.mp4') and new.endswith('.mp4')
+
+
+def test_recovered_reel_counts_toward_daily_reel_limit(tmp_path, monkeypatch):
+    monkeypatch.setattr(publish,'ROOT',tmp_path)
+    monkeypatch.setenv('REEL_EVERY_DAY','1')
+    assert publish.should_publish_reel()
+    event={'type':'reel','account':'work','posted_at':dt.datetime.now(run_daily.KST).isoformat()}
+    (tmp_path/'posted.jsonl').write_text(json.dumps(event),encoding='utf-8')
+    assert not publish.should_publish_reel()
+
+
+def test_failed_reel_has_a_24_hour_automatic_cooldown(tmp_path, monkeypatch):
+    monkeypatch.setattr(publish,'ROOT',tmp_path)
+    monkeypatch.setenv('REEL_EVERY_DAY','1')
+    publish.mark_pending_reel('work','sample',SystemExit('API 오류 HTTP 403, code=4, subcode=2207051'))
+    assert not publish.should_publish_reel()
+    path=tmp_path/'reel_pending/work/sample.json'
+    record=json.loads(path.read_text('utf-8'))
+    record['failed_at']=(dt.datetime.now(dt.timezone.utc)-dt.timedelta(hours=25)).isoformat()
+    path.write_text(json.dumps(record),encoding='utf-8')
+    assert publish.should_publish_reel()
