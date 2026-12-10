@@ -273,7 +273,25 @@ def log_post(key, name, media_id, kind):
 
 
 def should_publish_reel():
-    today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).date()
+    kst = datetime.timezone(datetime.timedelta(hours=9))
+    now = datetime.datetime.now(kst)
+    today = now.date()
+    log = ROOT / "posted.jsonl"
+    if log.exists():
+        for line in log.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            item = json.loads(line)
+            if item.get("type") == "reel" and item.get("account") == "work":
+                stamp = datetime.datetime.fromisoformat(item["posted_at"])
+                if stamp.tzinfo is None:
+                    stamp = stamp.replace(tzinfo=kst)
+                if stamp.astimezone(kst).date() == today:
+                    return False  # A manual recovery counts toward today's reel.
+    for path in (ROOT / "reel_pending/work").glob("*.json"):
+        stamp = datetime.datetime.fromisoformat(json.loads(path.read_text(encoding="utf-8"))["failed_at"])
+        if now - stamp < datetime.timedelta(hours=24):
+            return False  # No automatic rapid retries after a failed reel.
     return os.getenv("REEL_EVERY_DAY") == "1" or today.toordinal() % 2 == 0
 
 
