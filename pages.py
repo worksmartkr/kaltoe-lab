@@ -119,7 +119,7 @@ def build(c: dict, acc: dict) -> Path:
     if c.get("art_direction"):
         from editorial import PALETTES
         bg, ink, accent, paper = PALETTES[c["art_direction"]["palette"]]
-        public_css += f"body{{background:{paper};color:#172026}}.step{{background:#fff;border-color:#d8e0dd}}h1,h2{{color:#172026}}.sub,.foot{{color:#4b5e55}}.kick,.n,.btn{{background:{bg};color:{ink}!important}}.tip{{color:#315944}}.foot a{{color:#225e48}}"
+        public_css += f"body{{background:{paper};color:#172026}}.step{{background:#fff;border:1px solid #d8e0dd}}h1,h2{{color:#172026}}.step p{{color:#263c32}}.sub,.foot{{color:#4b5e55}}.kick,.n,.btn{{background:{bg};color:{ink}!important}}.step .tip{{background:#edf5ef;color:#244b36;border-color:#32764e}}.ai{{background:#eef3f0;color:#172026}}.ai span{{color:#326548}}.ba.b .lab{{color:#9b2929}}.ba.a .lab{{color:#206444}}.foot a{{color:#225e48}}"
     sources = "".join(f'<p><a href="{html.escape(s["url"], quote=True)}" rel="noopener">{esc(s["title"])}</a></p>' for s in c.get("sources", []))
     page = f"""<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title)} | {esc(acc.get('name', ''))}</title>
