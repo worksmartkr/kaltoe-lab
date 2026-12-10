@@ -1,0 +1,75 @@
+{
+  "topic": "워드 찾기 바꾸기",
+  "cover": {
+    "kicker": "WORD | 편집",
+    "title": "문서 속 빈 줄\n하나하나\n*지우세요?*",
+    "subtitle": "찾기·바꾸기로 반복 편집 줄이기",
+    "visual": {
+      "type": "code",
+      "label": "찾기 → 바꾸기",
+      "text": "^p^p  →  ^p"
+    }
+  },
+  "slides": [
+    {
+      "heading": "Ctrl+H",
+      "body": "찾기 및 바꾸기 창을 열어요.",
+      "visual": {
+        "type": "code",
+        "label": "단축키",
+        "text": "Ctrl + H"
+      }
+    },
+    {
+      "heading": "빈 줄 지우기",
+      "body": "^p는 줄바꿈(단락)이에요. ^p^p를 ^p로 바꾸면 빈 줄이 사라져요.",
+      "visual": {
+        "type": "code",
+        "label": "빈 줄",
+        "text": "찾을 내용: ^p^p\n바꿀 내용: ^p"
+      }
+    },
+    {
+      "heading": "탭·공백 정리",
+      "body": "^t는 탭이에요. 복사해 온 글의 탭을 한 번에 공백으로 바꿀 수 있어요.",
+      "visual": {
+        "type": "code",
+        "label": "탭",
+        "text": "찾을 내용: ^t\n바꿀 내용: (공백)"
+      }
+    },
+    {
+      "heading": "서식도 바꿔요",
+      "body": "자세히 → 서식에서 '굵게'를 지정하면 굵은 글자만 찾아서 색을 바꿀 수 있어요.",
+      "icon": "🎨"
+    },
+    {
+      "heading": "모두 바꾸기 전에",
+      "body": "'다음 찾기'로 몇 개 확인한 뒤 '모두 바꾸기'를 누르세요.",
+      "tip": "특수 문자 목록은 '자세히 → 특수 문자'",
+      "icon": "👀"
+    }
+  ],
+  "caption": "PDF에서 복사한 글, 빈 줄 하나씩 지우고 있었다면 🫠\nCtrl+H에 ^p^p → ^p 한 번이면 끝.\n저장해두고 다음 문서 정리 때 써보세요!",
+  "hashtags": [
+    "오피스팁",
+    "업무자동화",
+    "직장인꿀팁",
+    "사무직",
+    "칼퇴",
+    "생산성",
+    "컴퓨터꿀팁",
+    "워드",
+    "문서작성"
+  ],
+  "art_direction": {
+    "version": "ac-20261210",
+    "category": "WORD",
+    "layout": "c-band",
+    "palette": "cream",
+    "asset": "word_paperwork",
+    "cue": "바꾸기 전에는\n찾기로 확인",
+    "variation": 1,
+    "takeaway": "바꾸기 전에는 · 찾기로 확인"
+  }
+}

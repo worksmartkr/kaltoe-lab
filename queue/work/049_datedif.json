@@ -1,0 +1,102 @@
+{
+  "topic": "근속 기간 계산",
+  "cover": {
+    "kicker": "EXCEL | 날짜",
+    "title": "입사일 보고\n근속 기간\n*손으로 세요?*",
+    "subtitle": "DATEDIF로 년과 남은 개월 계산",
+    "visual": {
+      "type": "sheet",
+      "cols": [
+        "A",
+        "B"
+      ],
+      "rows": [
+        [
+          "입사일",
+          "근속"
+        ],
+        [
+          "2019-03-02",
+          "7년 10개월"
+        ],
+        [
+          "2023-07-17",
+          "3년 6개월"
+        ]
+      ],
+      "fx": "=DATEDIF(A2,TODAY(),\"y\")",
+      "hl": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ]
+    }
+  },
+  "slides": [
+    {
+      "heading": "목록에 없는 함수",
+      "body": "DATEDIF는 함수 목록에 안 뜨지만 직접 입력하면 잘 작동해요.",
+      "icon": "🕵️"
+    },
+    {
+      "heading": "만 나이·근속 연수",
+      "body": "\"y\"는 꽉 찬 년 수를 구해요.",
+      "visual": {
+        "type": "code",
+        "label": "년",
+        "text": "=DATEDIF(A2,TODAY(),\"y\")"
+      }
+    },
+    {
+      "heading": "남은 개월 수",
+      "body": "\"ym\"은 년을 빼고 남은 개월 수예요.",
+      "visual": {
+        "type": "code",
+        "label": "개월",
+        "text": "=DATEDIF(A2,TODAY(),\"ym\")"
+      }
+    },
+    {
+      "heading": "한 칸에 합치기",
+      "body": "&로 이어 붙이면 '7년 10개월' 형태가 돼요.",
+      "visual": {
+        "type": "code",
+        "label": "합치기",
+        "text": "=DATEDIF(A2,TODAY(),\"y\")&\"년 \"\n&DATEDIF(A2,TODAY(),\"ym\")&\"개월\""
+      }
+    },
+    {
+      "heading": "시작일이 더 늦으면",
+      "body": "시작일이 종료일보다 늦으면 #NUM! 오류가 나요. 날짜 순서를 확인하세요.",
+      "tip": "총 일수는 \"d\", 총 개월은 \"m\"",
+      "icon": "⚠️"
+    }
+  ],
+  "caption": "근속 기간 손가락으로 세고 있었다면 🖐️\n함수 목록에도 없는 DATEDIF 하나면 자동 계산돼요.\n저장해두고 인사 자료 만들 때 써보세요!",
+  "hashtags": [
+    "엑셀",
+    "엑셀꿀팁",
+    "엑셀함수",
+    "업무자동화",
+    "직장인꿀팁",
+    "사무직",
+    "칼퇴",
+    "생산성",
+    "DATEDIF"
+  ],
+  "art_direction": {
+    "version": "ac-20261210",
+    "category": "EXCEL",
+    "layout": "a-split",
+    "palette": "forest",
+    "asset": "excel_focus",
+    "cue": "날짜 순서를\n먼저 확인",
+    "variation": 22,
+    "takeaway": "날짜 순서를 · 먼저 확인"
+  }
+}

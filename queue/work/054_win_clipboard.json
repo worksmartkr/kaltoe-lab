@@ -1,0 +1,79 @@
+{
+  "topic": "클립보드 기록",
+  "cover": {
+    "kicker": "WINDOWS | 단축키",
+    "title": "아까 복사한 것\n벌써\n*사라졌나요?*",
+    "subtitle": "Win+V로 클립보드 기록 꺼내기",
+    "visual": {
+      "type": "checks",
+      "items": [
+        {
+          "icon": "📋",
+          "text": "회의실 B-301"
+        },
+        {
+          "icon": "📋",
+          "text": "kim@company.com"
+        },
+        {
+          "icon": "📋",
+          "text": "2027년 2월 정산"
+        }
+      ]
+    }
+  },
+  "slides": [
+    {
+      "heading": "Ctrl+V는 마지막 하나만",
+      "body": "여러 개 복사하면 앞에 복사한 건 사라져요. 왔다 갔다 복붙하는 이유죠.",
+      "icon": "😩"
+    },
+    {
+      "heading": "Win+V",
+      "body": "Win+V를 누르면 최근에 복사한 목록이 떠요. 골라서 클릭하면 붙여넣기.",
+      "visual": {
+        "type": "code",
+        "label": "단축키",
+        "text": "Win + V"
+      }
+    },
+    {
+      "heading": "처음엔 켜기",
+      "body": "처음 누르면 '켜기' 버튼이 나와요. 한 번만 켜두면 계속 기록돼요.",
+      "icon": "🔛"
+    },
+    {
+      "heading": "자주 쓰는 건 고정",
+      "body": "핀 아이콘을 누르면 재부팅해도 남아요. 계좌번호 대신 주소·서명 같은 걸 고정하세요.",
+      "icon": "📌"
+    },
+    {
+      "heading": "이모지도 여기서",
+      "body": "같은 창에서 이모지·특수기호도 바로 넣을 수 있어요.",
+      "tip": "민감한 정보는 기록에서 지워두세요",
+      "icon": "😀"
+    }
+  ],
+  "caption": "창 왔다 갔다 하며 복붙 반복하고 있었다면 🔁\nWin+V 한 번이면 복사했던 게 다 나와요.\n저장해두고 오늘 바로 켜보세요!",
+  "hashtags": [
+    "오피스팁",
+    "업무자동화",
+    "직장인꿀팁",
+    "사무직",
+    "칼퇴",
+    "생산성",
+    "컴퓨터꿀팁",
+    "윈도우단축키",
+    "단축키"
+  ],
+  "art_direction": {
+    "version": "ac-20261210",
+    "category": "WINDOWS",
+    "layout": "c-band",
+    "palette": "cream",
+    "asset": "windows_multitask",
+    "cue": "자주 쓰는 문장은\n기록에서 다시",
+    "variation": 1,
+    "takeaway": "자주 쓰는 문장은 · 기록에서 다시"
+  }
+}

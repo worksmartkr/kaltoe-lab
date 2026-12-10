@@ -1,0 +1,88 @@
+{
+  "topic": "발표 단축키",
+  "cover": {
+    "kicker": "PPT | 발표",
+    "title": "발표 중에\n화면 전환\n*당황했나요?*",
+    "subtitle": "발표 전에 익혀둘 슬라이드 단축키",
+    "visual": {
+      "type": "checks",
+      "items": [
+        {
+          "icon": "▶️",
+          "text": "F5 처음부터"
+        },
+        {
+          "icon": "⏯️",
+          "text": "Shift+F5 현재부터"
+        },
+        {
+          "icon": "⬛",
+          "text": "B 화면 검게"
+        }
+      ]
+    }
+  },
+  "slides": [
+    {
+      "heading": "F5 / Shift+F5",
+      "body": "F5는 처음부터, Shift+F5는 지금 슬라이드부터 시작해요.",
+      "visual": {
+        "type": "code",
+        "label": "시작",
+        "text": "F5  /  Shift + F5"
+      }
+    },
+    {
+      "heading": "번호 + Enter",
+      "body": "발표 중 '7'을 누르고 Enter면 7번 슬라이드로 바로 가요.",
+      "visual": {
+        "type": "code",
+        "label": "이동",
+        "text": "7 → Enter"
+      }
+    },
+    {
+      "heading": "B / W",
+      "body": "B는 화면을 검게, W는 하얗게. 질문 받을 때 시선을 모아요.",
+      "icon": "⬛"
+    },
+    {
+      "heading": "Ctrl+L",
+      "body": "레이저 포인터로 바뀌어요. 마우스로 짚어가며 설명하기 좋아요.",
+      "visual": {
+        "type": "code",
+        "label": "레이저",
+        "text": "Ctrl + L"
+      }
+    },
+    {
+      "heading": "발표자 보기",
+      "body": "Alt+F5는 발표자 보기로 시작해요. 메모와 다음 장이 내 화면에만 보여요.",
+      "tip": "Esc는 쇼 종료",
+      "icon": "👀"
+    }
+  ],
+  "caption": "발표 중에 슬라이드 찾느라 진땀 뺀 적 있다면 😰\n이 5개만 외워가면 프로처럼 보여요.\n저장해두고 다음 발표 전에 써보세요!",
+  "hashtags": [
+    "오피스팁",
+    "업무자동화",
+    "직장인꿀팁",
+    "사무직",
+    "칼퇴",
+    "생산성",
+    "컴퓨터꿀팁",
+    "PPT",
+    "파워포인트",
+    "발표"
+  ],
+  "art_direction": {
+    "version": "ac-20261210",
+    "category": "PPT",
+    "layout": "c-band",
+    "palette": "cream",
+    "asset": "ppt_revisions",
+    "cue": "발표 전에\n한 번씩 연습",
+    "variation": 5,
+    "takeaway": "발표 전에 · 한 번씩 연습"
+  }
+}

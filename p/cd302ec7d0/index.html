@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>필터 걸고 복사하고 또 반복해요? | 칼퇴연구소</title>
+<meta name="robots" content="noindex"><style>
+*{box-sizing:border-box}body{margin:0;background:#1E1033;color:#FAF5FF;font-family:Pretendard,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;line-height:1.6}
+.wrap{max-width:720px;margin:0 auto;padding:28px 18px 60px}
+.kick{display:inline-block;background:#A78BFA;color:#1E1033;font-weight:800;font-size:13px;border-radius:99px;padding:4px 12px}
+h1{font-size:28px;line-height:1.3;margin:14px 0 6px}.sub{color:#C4B5FD;margin:0 0 22px}
+.step{background:#2E1A4D;border-radius:18px;padding:18px;margin:14px 0}
+.step h2{font-size:19px;margin:0 0 8px;display:flex;gap:10px;align-items:center}
+.n{flex:none;width:28px;height:28px;border-radius:50%;background:#A78BFA;color:#1E1033;font-size:15px;display:grid;place-items:center}
+.step p{margin:6px 0;color:#EDE9FE}.tip{background:#1E1033;border-left:4px solid #A78BFA;border-radius:8px;padding:8px 12px;font-size:15px}
+.code{position:relative;background:#0B0A10;border-radius:12px;padding:12px 70px 12px 14px;margin:10px 0}
+.code pre{margin:0;white-space:pre-wrap;word-break:break-all;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;color:#E9D5FF}
+.code .lab,.ba .lab{font-size:12px;color:#A78BFA;font-weight:700;margin-bottom:4px}
+.cp{position:absolute;top:10px;right:10px;border:0;border-radius:8px;background:#A78BFA;color:#1E1033;font-weight:800;padding:6px 10px;cursor:pointer}
+.tw{overflow-x:auto;margin:10px 0}table{border-collapse:collapse;font-size:14px;background:#fff;color:#111;border-radius:8px;overflow:hidden}
+th,td{border:1px solid #ddd;padding:5px 9px;white-space:nowrap}th{background:#F3F4F6;color:#6B7280;font-weight:600}
+td.hl{background:#DCFCE7;font-weight:700}td.bad{background:#FEE2E2;color:#B91C1C;font-weight:700}td.warn{background:#FEF9C3}
+.bagrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ba.b .lab{color:#FCA5A5}.ba.a .lab{color:#86EFAC}
+.ai{background:#1E1033;border-radius:12px;padding:10px 12px;margin:8px 0;white-space:pre-wrap}.ai span{font-size:12px;font-weight:800;color:#A78BFA;margin-right:8px}
+.checks{list-style:none;padding:0;margin:8px 0}.checks li{padding:4px 0}.checks b{margin-right:8px}
+.path{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}.path span{background:#1E1033;border:1px solid #A78BFA;border-radius:8px;padding:4px 10px}.path i{color:#A78BFA;font-style:normal}
+.keys kbd{display:inline-block;background:#FAF5FF;color:#1E1033;border-radius:8px;padding:3px 10px;font-weight:800;box-shadow:0 3px 0 #A78BFA;margin:2px}
+.foot{margin-top:28px;text-align:center;color:#C4B5FD}.foot a{color:#FAF5FF}
+.btn{display:inline-block;margin-top:10px;background:#A78BFA;color:#1E1033!important;text-decoration:none;font-weight:800;border-radius:12px;padding:12px 18px}
+body{background:#f1f8ee;color:#172026}.step{background:#fff;border-color:#d8e0dd}h1,h2{color:#172026}.sub,.foot{color:#4b5e55}.kick,.n,.btn{background:#163d30;color:#ffffff!important}.tip{color:#315944}.foot a{color:#225e48}</style></head><body><div class="wrap">
+<span class="kick">EXCEL | 함수</span><h1>필터 걸고 복사하고 또 반복해요?</h1><p class="sub">조건이 바뀌면 결과도 바뀌는 FILTER</p>
+<section class="step"><h2><span class="n">1</span>필터 버튼의 단점</h2><p>원본에서 필터를 걸면 다른 사람이 볼 때 헷갈리고, 결과를 다른 곳에 두기도 어려워요.</p></section><section class="step"><h2><span class="n">2</span>FILTER 기본형</h2><p>가져올 범위, 조건 순서로 쓰면 조건에 맞는 행이 옆 칸에 쭉 펼쳐져요.</p><div class="code"><div class="lab">기본형</div><pre>=FILTER(A2:C100,B2:B100=&quot;영업&quot;)</pre><button class="cp" onclick="cp(this)">복사</button></div></section><section class="step"><h2><span class="n">3</span>없을 때 문구</h2><p>세 번째 칸에 문구를 넣으면 결과가 없을 때 #CALC! 대신 그 문구가 나와요.</p><div class="code"><div class="lab">빈 결과</div><pre>=FILTER(A2:C100,B2:B100=&quot;영업&quot;,&quot;없음&quot;)</pre><button class="cp" onclick="cp(this)">복사</button></div></section><section class="step"><h2><span class="n">4</span>조건 두 개 (그리고)</h2><p>조건끼리 곱하면 &#x27;그리고&#x27;가 돼요. 영업팀이면서 매출 1000 이상.</p><div class="code"><div class="lab">AND</div><pre>=FILTER(A2:C100,
+ (B2:B100=&quot;영업&quot;)*(C2:C100&gt;=1000))</pre><button class="cp" onclick="cp(this)">복사</button></div></section><section class="step"><h2><span class="n">5</span>원본이 바뀌면 자동 갱신</h2><p>원본에 행이 추가돼도 결과가 알아서 바뀌어요. 주간 보고용 시트에 딱이에요.</p><p class="tip"><b>TIP</b> 엑셀 2021 / Microsoft 365</p></section>
+<div class="foot">매일 저녁 7시, 칼퇴 팁 올라가요 🏃<br>
+<a class="btn" href="https://www.instagram.com/worksmart.kr/">@worksmart.kr 팔로우</a><br><br>
+<a href="https://worksmartkr.github.io/kaltoe-lab/prompts/">보너스: 업무용 AI 프롬프트 30 →</a></div>
+</div><script>function cp(b){navigator.clipboard.writeText(b.parentNode.querySelector('pre').innerText).then(()=>{b.textContent='복사됨!';setTimeout(()=>b.textContent='복사',1200)})}</script>
+</body></html>

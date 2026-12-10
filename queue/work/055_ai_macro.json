@@ -1,0 +1,80 @@
+{
+  "topic": "AI로 매크로",
+  "cover": {
+    "kicker": "AI TIPS | 엑셀",
+    "title": "반복 작업\n매크로가\n*필요하다면*",
+    "subtitle": "AI로 초안을 만들고 복사본에서 시험하기",
+    "visual": {
+      "type": "chat",
+      "messages": [
+        {
+          "role": "me",
+          "text": "엑셀에서 시트마다 A열 빈 행을 지우는 VBA 매크로 짜줘. 초보라 넣는 방법도 알려줘"
+        },
+        {
+          "role": "ai",
+          "text": "Sub 빈행삭제()\n  Dim ws As Worksheet\n  …"
+        }
+      ]
+    }
+  },
+  "slides": [
+    {
+      "heading": "원하는 동작을 그대로",
+      "body": "'어느 시트, 어느 열, 무엇을' 순서로 설명하면 돼요.",
+      "visual": {
+        "type": "code",
+        "label": "프롬프트",
+        "text": "모든 시트에서 A열이 비어 있는\n행을 삭제하는 VBA 짜줘."
+      }
+    },
+    {
+      "heading": "넣는 방법도 같이",
+      "body": "'초보라 넣는 방법도 알려줘'를 붙이면 Alt+F11부터 단계별로 알려줘요.",
+      "icon": "🧭"
+    },
+    {
+      "heading": "실행 전 백업",
+      "body": "매크로는 Ctrl+Z로 되돌릴 수 없어요. 꼭 파일을 복사해두고 실행하세요.",
+      "icon": "💾"
+    },
+    {
+      "heading": "에러 나면 그대로 복붙",
+      "body": "오류 메시지와 노란 줄 코드를 그대로 붙여 넣으면 고쳐줘요.",
+      "visual": {
+        "type": "code",
+        "label": "다시 요청",
+        "text": "이 줄에서 '런타임 오류 1004'가\n떠. 고쳐줘."
+      }
+    },
+    {
+      "heading": "저장은 .xlsm",
+      "body": "매크로가 든 파일은 '매크로 사용 통합 문서(.xlsm)'로 저장해야 해요.",
+      "tip": "회사 기밀 데이터는 붙여넣지 마세요",
+      "icon": "🗂️"
+    }
+  ],
+  "caption": "매일 같은 작업 반복하는데 매크로는 어려워 보였다면 🤯\nAI한테 말로 설명하면 코드까지 짜줘요.\n저장해두고 반복 작업에 써보세요!",
+  "hashtags": [
+    "AI활용",
+    "챗GPT",
+    "프롬프트",
+    "업무자동화",
+    "직장인꿀팁",
+    "사무직",
+    "칼퇴",
+    "생산성",
+    "엑셀매크로",
+    "VBA"
+  ],
+  "art_direction": {
+    "version": "ac-20261210",
+    "category": "AI",
+    "layout": "a-split",
+    "palette": "cobalt",
+    "asset": "ai_aha",
+    "cue": "코드는 검토\n실행은 복사본",
+    "variation": 14,
+    "takeaway": "코드는 검토 · 실행은 복사본"
+  }
+}

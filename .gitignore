@@ -1,3 +1,10 @@
 .env
 __pycache__/
 output/
+.venv/
+.pytest_cache/
+node_modules/
+.wrangler/
+.dev.vars*
+reports/
+*.log

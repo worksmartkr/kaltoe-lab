@@ -1,1 +1,97 @@
-{"topic":"근무일 계산","cover":{"kicker":"EXCEL | 날짜","title":"주말 빼고\n*근무일*\n계산하기","subtitle":"NETWORKDAYS · WORKDAY","visual":{"type":"sheet","cols":["A","B","C"],"rows":[["시작","종료","근무일"],["12/01","12/31","23"]],"fx":"=NETWORKDAYS(A2,B2)","hl":[[1,2]]}},"slides":[{"heading":"두 날짜 사이 근무일","body":"주말을 빼고 평일 수를 세줘요. 시작일과 종료일 모두 포함이에요.","visual":{"type":"code","label":"기본형","text":"=NETWORKDAYS(시작일,종료일)"}},{"heading":"공휴일도 빼기","body":"공휴일 날짜를 한쪽에 적어두고 세 번째 칸에 그 범위를 넣으세요.","visual":{"type":"code","label":"공휴일 제외","text":"=NETWORKDAYS(A2,B2,공휴일!$A$2:$A$20)"}},{"heading":"며칠 뒤 마감일","body":"WORKDAY는 시작일에서 근무일 N일 뒤의 날짜를 알려줘요. 납기 계산에 딱.","visual":{"type":"code","label":"10영업일 뒤","text":"=WORKDAY(A2,10,공휴일!$A$2:$A$20)"}},{"heading":"결과가 숫자로 보이면","body":"WORKDAY 결과가 46000 같은 숫자로 나오면 셀 서식을 '날짜'로 바꿔주세요.","icon":"📅"},{"heading":"주말이 다르다면","body":"NETWORKDAYS.INTL을 쓰면 토요일만 쉬는 경우처럼 주말 요일을 바꿀 수 있어요.","tip":"공휴일 목록은 시트 하나에 모아두기","icon":"🗓️"}],"caption":"납기일 달력 보면서 손가락으로 세고 있었다면 📅\nWORKDAY 한 줄이면 주말·공휴일 빼고 바로 계산.\n저장해두고 일정 짤 때 써보세요!","hashtags":["엑셀","엑셀꿀팁","엑셀함수","업무자동화","직장인꿀팁","사무직","칼퇴","생산성","날짜함수"]}
+{
+  "topic": "근무일 계산",
+  "cover": {
+    "kicker": "EXCEL | 날짜",
+    "title": "마감일까지\n일할 날이\n*며칠 남았지?*",
+    "subtitle": "주말과 휴일을 제외한 근무일 계산",
+    "visual": {
+      "type": "sheet",
+      "cols": [
+        "A",
+        "B",
+        "C"
+      ],
+      "rows": [
+        [
+          "시작",
+          "종료",
+          "근무일"
+        ],
+        [
+          "12/01",
+          "12/31",
+          "23"
+        ]
+      ],
+      "fx": "=NETWORKDAYS(A2,B2)",
+      "hl": [
+        [
+          1,
+          2
+        ]
+      ]
+    }
+  },
+  "slides": [
+    {
+      "heading": "두 날짜 사이 근무일",
+      "body": "주말을 빼고 평일 수를 세줘요. 시작일과 종료일 모두 포함이에요.",
+      "visual": {
+        "type": "code",
+        "label": "기본형",
+        "text": "=NETWORKDAYS(시작일,종료일)"
+      }
+    },
+    {
+      "heading": "공휴일도 빼기",
+      "body": "공휴일 날짜를 한쪽에 적어두고 세 번째 칸에 그 범위를 넣으세요.",
+      "visual": {
+        "type": "code",
+        "label": "공휴일 제외",
+        "text": "=NETWORKDAYS(A2,B2,공휴일!$A$2:$A$20)"
+      }
+    },
+    {
+      "heading": "며칠 뒤 마감일",
+      "body": "WORKDAY는 시작일에서 근무일 N일 뒤의 날짜를 알려줘요. 납기 계산에 딱.",
+      "visual": {
+        "type": "code",
+        "label": "10영업일 뒤",
+        "text": "=WORKDAY(A2,10,공휴일!$A$2:$A$20)"
+      }
+    },
+    {
+      "heading": "결과가 숫자로 보이면",
+      "body": "WORKDAY 결과가 46000 같은 숫자로 나오면 셀 서식을 '날짜'로 바꿔주세요.",
+      "icon": "📅"
+    },
+    {
+      "heading": "주말이 다르다면",
+      "body": "NETWORKDAYS.INTL을 쓰면 토요일만 쉬는 경우처럼 주말 요일을 바꿀 수 있어요.",
+      "tip": "공휴일 목록은 시트 하나에 모아두기",
+      "icon": "🗓️"
+    }
+  ],
+  "caption": "납기일 달력 보면서 손가락으로 세고 있었다면 📅\nWORKDAY 한 줄이면 주말·공휴일 빼고 바로 계산.\n저장해두고 일정 짤 때 써보세요!",
+  "hashtags": [
+    "엑셀",
+    "엑셀꿀팁",
+    "엑셀함수",
+    "업무자동화",
+    "직장인꿀팁",
+    "사무직",
+    "칼퇴",
+    "생산성",
+    "날짜함수"
+  ],
+  "art_direction": {
+    "version": "ac-20261210",
+    "category": "EXCEL",
+    "layout": "a-split",
+    "palette": "mint",
+    "asset": "excel_focus",
+    "cue": "휴일 목록까지\n함께 지정",
+    "variation": 10,
+    "takeaway": "휴일 목록까지 · 함께 지정"
+  }
+}

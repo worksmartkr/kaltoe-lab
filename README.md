@@ -1,67 +1,41 @@
-# 인스타 캐러셀 자동화 (4계정 A/B 테스트)
+# 칼퇴연구소 운영 코드
 
-계정 4개(work / cad / guitar / meat)를 동시에 굴려 보고, **저장+공유율**이 가장 높은 계정에 집중하는 구조입니다.
+Instagram **@worksmart.kr**의 콘텐츠 렌더링, 예약 게시, 댓글 DM 정리본 전달을 관리합니다. 현재 운영 계정은 `work` 하나이며, 기본 경로에서 유료 AI API로 글을 자동 생성하지 않습니다.
 
+- 콘텐츠 미리보기: https://worksmartkr.github.io/kaltoe-lab/preview/redesign/
+- 밝은 배경음 5곡: https://worksmartkr.github.io/kaltoe-lab/preview/music/
+- 운영 절차와 복구: [OPERATIONS.md](OPERATIONS.md)
+- 자산 출처: [branding/ASSET_RIGHTS.md](branding/ASSET_RIGHTS.md)
+
+## 현재 구성
+
+`queue/work/*.json` → 렌더(표지 + 본문 5장 + 안내 1장) → 공개 이미지·정리본 확인 → Instagram 게시 → `content/work/`로 이동합니다. 게시 이력은 `posted.jsonl`에 남깁니다.
+
+2026-12-10 개편: 대기 콘텐츠 69건, 생성 사진 14개, A/C 4개 레이아웃, 12색 조합. 본문은 설명·표·수식·프롬프트 등 실제 내용으로 구성하며 프롬프트의 바꿀 부분을 강조합니다. 과거 게시물의 캡션 첫 줄과 정리본 주소는 유지합니다.
+
+Cloudflare는 매일 **18:50 KST**에 게시 작업을 요청합니다. GitHub의 **18:45 KST** 예약 실행이 보조 역할을 합니다. 실제 노출 시각은 렌더·배포·Instagram 처리 시간에 따라 달라집니다. 두 작업은 같은 동시 실행 잠금을 사용하며, 오늘 이미 피드를 게시했는지 확인합니다. 릴스는 현재 이틀에 한 번, 스토리는 기본 꺼짐입니다.
+
+릴스는 자체 합성한 밝은 5곡을 1→2→3→4→5 순환합니다. **릴스 게시 성공 때만 다음 곡으로 이동**합니다. 프롬프트를 읽을 수 있도록 본문 길이에 따라 장당 5.5~9초로 표시합니다. 가요 라이브러리 연동은 설정하지 않았습니다.
+
+## 로컬 검수
+
+```powershell
+python -m venv .venv
+.venv/Scripts/python.exe -m pip install -r requirements.txt -r requirements-dev.txt
+.venv/Scripts/python.exe -m playwright install chromium
+.venv/Scripts/python.exe tools/render_review.py
+.venv/Scripts/python.exe -m pytest -q
+node --test dm-worker/worker.test.js
 ```
-topics/<계정>.txt  →  generate.py (Claude API)  →  content/<계정>/*.json
-                   →  render.py (Playwright)    →  output/<계정>/<게시물>/01~NN.jpg + caption.txt
-                   →  publish.py (Instagram API) →  posted.jsonl
-                   →  metrics.py                 →  metrics.csv + 계정 순위
-```
 
-## 1. 설치
-```bash
-pip install -r requirements.txt
-playwright install chromium
-copy .env.example .env   # 값 채우기
-```
+`output/`에는 게시용 JPG, 캡션, 스토리 이미지가 생깁니다. `preview/redesign/`에는 표지와 전체 7장 보기 페이지가 생깁니다. 로컬 검수는 게시하지 않습니다. 릴스는 `python reel.py output/work/<이름>`으로 생성합니다. 시스템 FFmpeg가 없으면 패키지에 포함된 FFmpeg를 사용합니다.
 
-## 2. 바로 해보기 (API 키만 있으면 됨)
-```bash
-python generate.py work --topic "엑셀 단축키 7개"
-python render.py content/work/*.json
-```
-`output/`에 1080x1350 JPG가 생깁니다. 샘플 4세트는 이미 `output/*/20261125_sample/`에 들어 있습니다.
+## GitHub 작업
 
-## 3. 계정 준비 (계정마다 1번)
-1. 인스타 계정 4개 만들기 → 설정에서 **프로페셔널(크리에이터) 계정**으로 전환
-2. developers.facebook.com → 앱 만들기 → **Instagram API with Instagram Login** 추가
-3. 4개 계정을 앱 테스터로 추가하고 로그인 → 장기 액세스 토큰 + user id 발급 → `.env`에 입력
-   - 장기 토큰은 60일마다 갱신 필요
-4. 이미지 호스팅: **공개** GitHub 저장소 하나 만들어 clone → `IMAGE_REPO_DIR`, `IMAGE_BASE_URL` 설정
-   (Instagram API는 공개 URL의 JPEG만 받음)
+- `validate`: Python/Worker 테스트. 게시하지 않음.
+- `preview`: 문안 파일 하나를 렌더·영상으로 만들어 artifact에 저장. 게시하지 않음.
+- `check`: 계정·게시 한도·웹훅·최근 게시물을 읽기 전용으로 확인. DM/게시/구독 변경 없음.
+- `daily-carousel`: 기본 수동 실행은 미리보기, `publish=true`일 때 실제 게시.
+- `post-reel`: 이미 게시한 글의 누락 릴스를 복구. 실제 게시 작업이므로 중복 조회 후 실행.
 
-## 4. 매일 돌리기
-```bash
-python run_daily.py            # 생성+렌더만 → 눈으로 검수 후
-python publish.py output/work/<폴더>
-python run_daily.py --publish  # 익숙해지면 완전 자동
-```
-Windows 작업 스케줄러에 `run_daily.py` 등록 (계정당 하루 1개 권장, 저녁 7~9시).
-
-## 5. 어느 계정을 밀지 판단
-2~3주(계정당 15~20개) 올린 뒤:
-```bash
-python metrics.py
-```
-- **저장+공유율**(도달 대비) 1순위 지표, 팔로워 증가 2순위
-- 하위 2개는 중단, 상위 계정에 주제·빈도 집중
-
-## 주의
-- 같은 기기·IP에서 새 계정 여러 개를 동시에 만들면 인증 요구나 제한이 걸릴 수 있으니, 계정 생성은 며칠 간격으로
-- 완전 양산형으로 보이면 추천 노출이 줄어듭니다. 초반엔 문안을 직접 검수하고, 내 경험·사례를 한 줄씩 넣는 게 좋습니다
-- 디자인 수정: `accounts.yaml`의 theme 색상, `render.py`의 CSS
-
-## GitHub Actions로 완전 자동 (PC 꺼져 있어도 됨)
-1. 이 폴더를 **공개** GitHub 저장소로 push (저장소 자체가 이미지 호스팅 역할)
-2. Settings → Secrets and variables → Actions 에 등록:
-   `ANTHROPIC_API_KEY`, `IG_WORK_USER_ID`, `IG_WORK_TOKEN`
-3. Actions 탭 → daily-carousel → Run workflow (publish 체크 해제) 로 테스트 → artifact에서 이미지 확인
-4. 매일 19:17(KST)에 자동 생성+게시. 처음엔 schedule을 꺼두고 수동 실행 추천
-- 인스타 장기 토큰은 60일마다 갱신해서 Secret 업데이트 필요
-- 공개 저장소라 .env는 절대 올리지 말 것 (.gitignore 포함됨)
-
-## API 비용 없이 쓰기 (큐 방식)
-- `queue/work/*.json` 에 문안을 미리 넣어두면 파일명 순서대로 하루 1개씩 렌더·게시
-- 게시 성공한 문안은 `content/work/` 로 이동
-- 큐가 비면 Claude 채팅에서 새 문안을 받아 `queue/work/` 에 추가 (ANTHROPIC_API_KEY 가 있으면 자동 생성으로 대체)
+비밀값은 GitHub Actions Secrets 및 Cloudflare Worker Secrets에만 저장합니다. 공개 저장소에 토큰이나 `.env`를 올리지 마세요. 기본 일일 작업은 `ANTHROPIC_API_KEY`가 필요하지 않습니다.

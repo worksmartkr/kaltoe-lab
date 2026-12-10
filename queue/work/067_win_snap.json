@@ -1,0 +1,75 @@
+{
+  "topic": "창 분할",
+  "cover": {
+    "kicker": "WINDOWS | 단축키",
+    "title": "창 두 개를\n매번 손으로\n*늘리세요?*",
+    "subtitle": "창 맞춤으로 화면을 나눠 쓰기",
+    "visual": {
+      "type": "code",
+      "label": "단축키",
+      "text": "Win + ← / →"
+    }
+  },
+  "slides": [
+    {
+      "heading": "Win + ←/→",
+      "body": "지금 창을 화면 왼쪽·오른쪽 절반에 딱 붙여요.",
+      "visual": {
+        "type": "code",
+        "label": "반반",
+        "text": "Win + ←  /  Win + →"
+      }
+    },
+    {
+      "heading": "Win + ↑/↓",
+      "body": "위는 최대화, 아래는 원래 크기·최소화예요.",
+      "visual": {
+        "type": "code",
+        "label": "최대화",
+        "text": "Win + ↑  /  Win + ↓"
+      }
+    },
+    {
+      "heading": "4분할",
+      "body": "Win+←로 붙인 뒤 Win+↑ 하면 왼쪽 위 1/4로 가요.",
+      "icon": "🔲"
+    },
+    {
+      "heading": "레이아웃 고르기",
+      "body": "윈도우 11은 Win+Z로 여러 분할 레이아웃을 골라요.",
+      "visual": {
+        "type": "code",
+        "label": "윈도우 11",
+        "text": "Win + Z"
+      }
+    },
+    {
+      "heading": "모니터 옮기기",
+      "body": "Win+Shift+←/→로 다른 모니터로 창을 바로 보내요.",
+      "tip": "엑셀 보며 메일 쓸 때 딱",
+      "icon": "🖥️"
+    }
+  ],
+  "caption": "창 크기 마우스로 맞추고 있었다면 🖱️\nWin+방향키면 반반 분할 1초 컷.\n저장해두고 오늘 바로 써보세요!",
+  "hashtags": [
+    "오피스팁",
+    "업무자동화",
+    "직장인꿀팁",
+    "사무직",
+    "칼퇴",
+    "생산성",
+    "컴퓨터꿀팁",
+    "윈도우단축키",
+    "단축키"
+  ],
+  "art_direction": {
+    "version": "ac-20261210",
+    "category": "WINDOWS",
+    "layout": "c-cut",
+    "palette": "mint",
+    "asset": "windows_multitask",
+    "cue": "창 크기 조절\n간단하게 끝내기",
+    "variation": 3,
+    "takeaway": "창 크기 조절 · 간단하게 끝내기"
+  }
+}

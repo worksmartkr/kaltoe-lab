@@ -1,1 +1,80 @@
-{"topic":"PPT 단축키","cover":{"kicker":"PPT | 단축키","title":"PPT 작업\n*두 배 빨라지는*\n단축키 5개","subtitle":"정렬·복제·서식 복사","visual":{"type":"code","label":"핵심","text":"Ctrl+D  복제\nCtrl+G  그룹\nCtrl+Shift+C/V  서식 복사"}},"slides":[{"heading":"바로 복제","body":"선택한 도형이나 슬라이드를 바로 복사해서 붙여요.","keys":["Ctrl","D"]},{"heading":"그룹으로 묶기","body":"여러 도형을 선택하고 묶으면 같이 움직여요.","keys":["Ctrl","G"]},{"heading":"그룹 풀기","body":"묶었던 도형을 다시 낱개로 풀어요.","keys":["Ctrl","Shift","G"]},{"heading":"서식만 복사","body":"색, 글꼴, 테두리만 복사해서 다른 도형에 붙여요.","keys":["Ctrl","Shift","C"],"tip":"붙일 때는 Ctrl+Shift+V"},{"heading":"반듯하게 이동","body":"Shift를 누른 채 드래그하면 가로·세로로만 움직여서 줄이 안 틀어져요.","keys":["Shift","드래그"]}],"caption":"도형 하나하나 복사하고 색 맞추느라 PPT가 안 끝난다면 🎨\n이 5개만 손에 익혀도 작업 시간이 확 줄어요.\n저장해두고 다음 발표 자료 때 써보세요!","hashtags":["오피스팁","업무자동화","직장인꿀팁","사무직","칼퇴","생산성","컴퓨터꿀팁","PPT","파워포인트"]}
+{
+  "topic": "PPT 단축키",
+  "cover": {
+    "kicker": "PPT | 단축키",
+    "title": "PPT 정리\n마우스로만\n*붙잡고 있나요?*",
+    "subtitle": "복제·그룹·맞춤에 쓰는 단축키",
+    "visual": {
+      "type": "code",
+      "label": "핵심",
+      "text": "Ctrl+D  복제\nCtrl+G  그룹\nCtrl+Shift+C/V  서식 복사"
+    }
+  },
+  "slides": [
+    {
+      "heading": "바로 복제",
+      "body": "선택한 도형이나 슬라이드를 바로 복사해서 붙여요.",
+      "keys": [
+        "Ctrl",
+        "D"
+      ]
+    },
+    {
+      "heading": "그룹으로 묶기",
+      "body": "여러 도형을 선택하고 묶으면 같이 움직여요.",
+      "keys": [
+        "Ctrl",
+        "G"
+      ]
+    },
+    {
+      "heading": "그룹 풀기",
+      "body": "묶었던 도형을 다시 낱개로 풀어요.",
+      "keys": [
+        "Ctrl",
+        "Shift",
+        "G"
+      ]
+    },
+    {
+      "heading": "서식만 복사",
+      "body": "색, 글꼴, 테두리만 복사해서 다른 도형에 붙여요.",
+      "keys": [
+        "Ctrl",
+        "Shift",
+        "C"
+      ],
+      "tip": "붙일 때는 Ctrl+Shift+V"
+    },
+    {
+      "heading": "반듯하게 이동",
+      "body": "Shift를 누른 채 드래그하면 가로·세로로만 움직여서 줄이 안 틀어져요.",
+      "keys": [
+        "Shift",
+        "드래그"
+      ]
+    }
+  ],
+  "caption": "도형 하나하나 복사하고 색 맞추느라 PPT가 안 끝난다면 🎨\n이 5개만 손에 익혀도 작업 시간이 확 줄어요.\n저장해두고 다음 발표 자료 때 써보세요!",
+  "hashtags": [
+    "오피스팁",
+    "업무자동화",
+    "직장인꿀팁",
+    "사무직",
+    "칼퇴",
+    "생산성",
+    "컴퓨터꿀팁",
+    "PPT",
+    "파워포인트"
+  ],
+  "art_direction": {
+    "version": "ac-20261210",
+    "category": "PPT",
+    "layout": "c-band",
+    "palette": "tomato",
+    "asset": "ppt_revisions",
+    "cue": "자주 하는 동작\n손에 익히기",
+    "variation": 1,
+    "takeaway": "자주 하는 동작 · 손에 익히기"
+  }
+}

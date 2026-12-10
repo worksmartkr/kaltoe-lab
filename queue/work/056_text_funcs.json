@@ -1,0 +1,110 @@
+{
+  "topic": "LEFT MID RIGHT",
+  "cover": {
+    "kicker": "EXCEL | 함수",
+    "title": "코드에서\n앞 세 글자만\n*필요하세요?*",
+    "subtitle": "LEFT·MID·RIGHT로 문자열 나누기",
+    "visual": {
+      "type": "sheet",
+      "cols": [
+        "A",
+        "B"
+      ],
+      "rows": [
+        [
+          "코드",
+          "지역"
+        ],
+        [
+          "SEO-2027-001",
+          "SEO"
+        ],
+        [
+          "BUS-2027-014",
+          "BUS"
+        ]
+      ],
+      "fx": "=LEFT(A2,3)",
+      "hl": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ]
+    }
+  },
+  "slides": [
+    {
+      "heading": "LEFT: 앞에서",
+      "body": "앞에서부터 원하는 글자 수만큼 가져와요.",
+      "visual": {
+        "type": "code",
+        "label": "LEFT",
+        "text": "=LEFT(A2,3) → \"SEO\""
+      }
+    },
+    {
+      "heading": "RIGHT: 뒤에서",
+      "body": "뒤에서부터 가져와요. 일련번호 끝자리에 딱이에요.",
+      "visual": {
+        "type": "code",
+        "label": "RIGHT",
+        "text": "=RIGHT(A2,3) → \"001\""
+      }
+    },
+    {
+      "heading": "MID: 중간에서",
+      "body": "시작 위치와 글자 수를 정해서 가운데를 꺼내요.",
+      "visual": {
+        "type": "code",
+        "label": "MID",
+        "text": "=MID(A2,5,4) → \"2027\""
+      }
+    },
+    {
+      "heading": "숫자로 바꾸기",
+      "body": "잘라낸 결과는 글자예요. 계산하려면 앞에 --를 붙여 숫자로 바꿔요.",
+      "visual": {
+        "type": "code",
+        "label": "숫자",
+        "text": "=--MID(A2,5,4)"
+      }
+    },
+    {
+      "heading": "길이가 들쭉날쭉하면",
+      "body": "FIND로 '-' 위치를 찾아 글자 수 대신 넣으면 길이가 달라도 돼요.",
+      "visual": {
+        "type": "code",
+        "label": "FIND",
+        "text": "=LEFT(A2,FIND(\"-\",A2)-1)"
+      },
+      "tip": "간단한 건 Ctrl+E 빠른 채우기도 OK"
+    }
+  ],
+  "caption": "코드에서 앞 3글자만 필요할 때 하나씩 지우고 있었다면 ✂️\nLEFT·MID·RIGHT 3개면 다 잘라낼 수 있어요.\n저장해두고 데이터 정리 때 써보세요!",
+  "hashtags": [
+    "엑셀",
+    "엑셀꿀팁",
+    "엑셀함수",
+    "업무자동화",
+    "직장인꿀팁",
+    "사무직",
+    "칼퇴",
+    "생산성",
+    "엑셀텍스트함수"
+  ],
+  "art_direction": {
+    "version": "ac-20261210",
+    "category": "EXCEL",
+    "layout": "c-cut",
+    "palette": "lime",
+    "asset": "excel_relief",
+    "cue": "위치를 정하고\n필요한 글자만",
+    "variation": 23,
+    "takeaway": "위치를 정하고 · 필요한 글자만"
+  }
+}

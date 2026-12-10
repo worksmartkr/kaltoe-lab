@@ -111,14 +111,21 @@ def build(c: dict, acc: dict) -> Path:
                 if s.get("keys") else "")
         tip = f'<p class="tip"><b>TIP</b> {esc(s["tip"])}</p>' if s.get("tip") else ""
         body = "".join(f"<p>{esc(l)}</p>" for l in str(s.get("body", "")).split("\n") if l.strip())
+        focal = copy_block(s["prompt"], "복사해서 입력할 프롬프트") if s.get("prompt") else visual(s.get("visual"))
         steps.append(f'<section class="step"><h2><span class="n">{i}</span>{esc(s.get("heading", ""))}</h2>'
-                     f'{body}{keys}{visual(s.get("visual"))}{tip}</section>')
+                     f'{body}{keys}{focal}{tip}</section>')
     handle = acc.get("handle", "")
+    public_css = CSS
+    if c.get("art_direction"):
+        from editorial import PALETTES
+        bg, ink, accent, paper = PALETTES[c["art_direction"]["palette"]]
+        public_css += f"body{{background:{paper};color:#172026}}.step{{background:#fff;border-color:#d8e0dd}}h1,h2{{color:#172026}}.sub,.foot{{color:#4b5e55}}.kick,.n,.btn{{background:{bg};color:{ink}!important}}.tip{{color:#315944}}.foot a{{color:#225e48}}"
+    sources = "".join(f'<p><a href="{html.escape(s["url"], quote=True)}" rel="noopener">{esc(s["title"])}</a></p>' for s in c.get("sources", []))
     page = f"""<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title)} | {esc(acc.get('name', ''))}</title>
-<meta name="robots" content="noindex"><style>{CSS}</style></head><body><div class="wrap">
+<meta name="robots" content="noindex"><style>{public_css}</style></head><body><div class="wrap">
 <span class="kick">{esc(cv.get('kicker', '정리본'))}</span><h1>{esc(title)}</h1><p class="sub">{esc(plain(cv.get('subtitle', '')))}</p>
-{''.join(steps)}
+{''.join(steps)}{sources}
 <div class="foot">매일 저녁 7시, 칼퇴 팁 올라가요 🏃<br>
 <a class="btn" href="https://www.instagram.com/{esc(handle.lstrip('@'))}/">{esc(handle)} 팔로우</a><br><br>
 <a href="{PROMPTS_URL}">보너스: 업무용 AI 프롬프트 30 →</a></div>
