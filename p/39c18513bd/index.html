@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>인쇄했더니 한 열만 다음 장으로? | 칼퇴연구소</title>
+<meta name="robots" content="noindex"><style>
+*{box-sizing:border-box}body{margin:0;background:#1E1033;color:#FAF5FF;font-family:Pretendard,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;line-height:1.6}
+.wrap{max-width:720px;margin:0 auto;padding:28px 18px 60px}
+.kick{display:inline-block;background:#A78BFA;color:#1E1033;font-weight:800;font-size:13px;border-radius:99px;padding:4px 12px}
+h1{font-size:28px;line-height:1.3;margin:14px 0 6px}.sub{color:#C4B5FD;margin:0 0 22px}
+.step{background:#2E1A4D;border-radius:18px;padding:18px;margin:14px 0}
+.step h2{font-size:19px;margin:0 0 8px;display:flex;gap:10px;align-items:center}
+.n{flex:none;width:28px;height:28px;border-radius:50%;background:#A78BFA;color:#1E1033;font-size:15px;display:grid;place-items:center}
+.step p{margin:6px 0;color:#EDE9FE}.tip{background:#1E1033;border-left:4px solid #A78BFA;border-radius:8px;padding:8px 12px;font-size:15px}
+.code{position:relative;background:#0B0A10;border-radius:12px;padding:12px 70px 12px 14px;margin:10px 0}
+.code pre{margin:0;white-space:pre-wrap;word-break:break-all;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;color:#E9D5FF}
+.code .lab,.ba .lab{font-size:12px;color:#A78BFA;font-weight:700;margin-bottom:4px}
+.cp{position:absolute;top:10px;right:10px;border:0;border-radius:8px;background:#A78BFA;color:#1E1033;font-weight:800;padding:6px 10px;cursor:pointer}
+.tw{overflow-x:auto;margin:10px 0}table{border-collapse:collapse;font-size:14px;background:#fff;color:#111;border-radius:8px;overflow:hidden}
+th,td{border:1px solid #ddd;padding:5px 9px;white-space:nowrap}th{background:#F3F4F6;color:#6B7280;font-weight:600}
+td.hl{background:#DCFCE7;font-weight:700}td.bad{background:#FEE2E2;color:#B91C1C;font-weight:700}td.warn{background:#FEF9C3}
+.bagrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ba.b .lab{color:#FCA5A5}.ba.a .lab{color:#86EFAC}
+.ai{background:#1E1033;border-radius:12px;padding:10px 12px;margin:8px 0;white-space:pre-wrap}.ai span{font-size:12px;font-weight:800;color:#A78BFA;margin-right:8px}
+.checks{list-style:none;padding:0;margin:8px 0}.checks li{padding:4px 0}.checks b{margin-right:8px}
+.path{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}.path span{background:#1E1033;border:1px solid #A78BFA;border-radius:8px;padding:4px 10px}.path i{color:#A78BFA;font-style:normal}
+.keys kbd{display:inline-block;background:#FAF5FF;color:#1E1033;border-radius:8px;padding:3px 10px;font-weight:800;box-shadow:0 3px 0 #A78BFA;margin:2px}
+.foot{margin-top:28px;text-align:center;color:#C4B5FD}.foot a{color:#FAF5FF}
+.btn{display:inline-block;margin-top:10px;background:#A78BFA;color:#1E1033!important;text-decoration:none;font-weight:800;border-radius:12px;padding:12px 18px}
+body{background:#f2faf5;color:#172026}.step{background:#fff;border:1px solid #d8e0dd}h1,h2{color:#172026}.step p{color:#263c32}.sub,.foot{color:#4b5e55}.kick,.n,.btn{background:#baf4d5;color:#09291f!important}.step .tip{background:#edf5ef;color:#244b36;border-color:#32764e}.ai{background:#eef3f0;color:#172026}.ai span{color:#326548}.ba.b .lab{color:#9b2929}.ba.a .lab{color:#206444}.foot a{color:#225e48}</style></head><body><div class="wrap">
+<span class="kick">EXCEL | 인쇄</span><h1>인쇄했더니 한 열만 다음 장으로?</h1><p class="sub">인쇄 영역과 배율을 함께 확인하기</p>
+<section class="step"><h2><span class="n">1</span>열을 한 페이지에</h2><p>인쇄 화면 맨 아래 &#x27;현재 설정 크기&#x27;를 &#x27;한 페이지에 모든 열 맞추기&#x27;로 바꾸세요.</p><div class="path"><span>파일</span><i>→</i><span>인쇄</span><i>→</i><span>한 페이지에 모든 열 맞추기</span></div></section><section class="step"><h2><span class="n">2</span>가로로 돌리기</h2><p>열이 많으면 용지 방향을 &#x27;가로&#x27;로 바꾸기만 해도 훨씬 잘 맞아요.</p></section><section class="step"><h2><span class="n">3</span>인쇄 영역 지정</h2><p>필요한 범위만 선택하고 페이지 레이아웃 → 인쇄 영역 → 인쇄 영역 설정.</p><div class="path"><span>페이지 레이아웃</span><i>→</i><span>인쇄 영역</span><i>→</i><span>인쇄 영역 설정</span></div></section><section class="step"><h2><span class="n">4</span>머리글 반복</h2><p>페이지 레이아웃 → 인쇄 제목에서 반복할 행을 넣으면 모든 장에 제목 행이 찍혀요.</p><div class="code"><div class="lab">반복할 행</div><pre>$1:$1</pre><button class="cp" onclick="cp(this)">복사</button></div></section><section class="step"><h2><span class="n">5</span>미리 보기로 확인</h2><p>보기 → 페이지 나누기 미리 보기에서 파란 선을 끌어 페이지 경계를 조절할 수 있어요.</p><p class="tip"><b>TIP</b> 인쇄 전에 Ctrl+P로 미리 보기 습관</p></section>
+<div class="foot">매일 저녁 7시, 칼퇴 팁 올라가요 🏃<br>
+<a class="btn" href="https://www.instagram.com/worksmart.kr/">@worksmart.kr 팔로우</a><br><br>
+<a href="https://worksmartkr.github.io/kaltoe-lab/prompts/">보너스: 업무용 AI 프롬프트 30 →</a></div>
+</div><script>function cp(b){navigator.clipboard.writeText(b.parentNode.querySelector('pre').innerText).then(()=>{b.textContent='복사됨!';setTimeout(()=>b.textContent='복사',1200)})}</script>
+</body></html>

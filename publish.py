@@ -14,7 +14,7 @@ Instagram API는 이미지를 '공개 URL'로만 받습니다. 그래서:
   IMAGE_REPO_DIR=C:/path/to/public-image-repo  (로컬 clone 경로)
   IMAGE_BASE_URL=https://raw.githubusercontent.com/<user>/<repo>/main
 """
-import argparse, json, os, shutil, subprocess, sys, time
+import argparse, datetime, hashlib, json, os, shutil, subprocess, sys, time
 from pathlib import Path
 
 import requests
@@ -38,13 +38,24 @@ def creds(key):
 def host_images(folder: Path, key: str):
     repo = Path(os.environ["IMAGE_REPO_DIR"])
     base = os.environ["IMAGE_BASE_URL"].rstrip("/")
-    rel = Path("images") / key / folder.name
+    imgs = sorted(folder.glob("*.jpg"))
+    files = imgs + list(folder.glob("reel.mp4")) + list(folder.glob("story.jpeg"))
+    digest = hashlib.sha256()
+    for f in files:
+        digest.update(f.name.encode())
+        digest.update(f.read_bytes())
+    # A new video/music revision gets a new URL, avoiding stale Pages/CDN audio.
+    rel = Path("images") / key / folder.name / digest.hexdigest()[:12]
     dst = repo / rel
     dst.mkdir(parents=True, exist_ok=True)
-    imgs = sorted(folder.glob("*.jpg"))
-    for f in imgs + list(folder.glob("reel.mp4")) + list(folder.glob("story.jpeg")):
+    for f in files:
         shutil.copy2(f, dst / f.name)
-    subprocess.run(["git", "-C", str(repo), "add", "."], check=True)
+    paths = [rel.as_posix()]
+    from pages import slug_for
+    page = Path("p") / slug_for((folder / "caption.txt").read_text(encoding="utf-8"))
+    if (repo / page).exists():
+        paths.append(page.as_posix())
+    subprocess.run(["git", "-C", str(repo), "add", "--", *paths], check=True)
     subprocess.run(["git", "-C", str(repo), "commit", "-m", f"add {rel.as_posix()}"], check=False)
     subprocess.run(["git", "-C", str(repo), "push"], check=True)
     gh_tok, gh_repo = os.getenv("GITHUB_TOKEN"), os.getenv("GITHUB_REPOSITORY")
@@ -58,29 +69,37 @@ def host_images(folder: Path, key: str):
     wait = list(urls)
     if (folder / "story.jpeg").exists():
         wait.append(f"{base}/{rel.as_posix()}/story.jpeg")
+    wait.append(f"{base}/{page.as_posix()}/")
     for u in wait:  # GitHub Pages 배포 대기 (보통 1~2분)
         for _ in range(100):
             if requests.head(u, timeout=10).status_code == 200:
                 break
             time.sleep(3)
+        else:
+            sys.exit("공개 이미지/정리본 배포 대기 시간 초과 — 게시하지 않음")
     return urls
 
 
 def post(path, tok, **data):
     r = requests.post(f"{API}/{path}", data={**data, "access_token": tok}, timeout=60)
     if not r.ok:
-        sys.exit(f"API 오류 {r.status_code}: {r.text}")
+        error = r.json().get("error", {})
+        sys.exit(f"API 오류 HTTP {r.status_code}, code={error.get('code')}, subcode={error.get('error_subcode')}")
     return r.json()
 
 
 def wait_ready(cid, tok, tries=30):
     for _ in range(tries):
-        r = requests.get(f"{API}/{cid}", params={"fields": "status_code", "access_token": tok}, timeout=30).json()
+        response = requests.get(f"{API}/{cid}", params={"fields": "status_code", "access_token": tok}, timeout=30)
+        if not response.ok:
+            sys.exit(f"컨테이너 조회 실패 HTTP {response.status_code}")
+        r = response.json()
         if r.get("status_code") == "FINISHED":
             return
         if r.get("status_code") == "ERROR":
-            sys.exit(f"컨테이너 오류: {r}")
+            sys.exit("인스타 미디어 컨테이너 처리 실패")
         time.sleep(3)
+    sys.exit("미디어 컨테이너 준비 시간 초과 — 게시하지 않음")
 
 
 def publish_reel_only(folder):
@@ -89,20 +108,31 @@ def publish_reel_only(folder):
     key = folder.parent.name
     caption = (folder / "caption.txt").read_text(encoding="utf-8")
     uid, tok = creds(key)
+    if find_posted(uid, tok, caption, "REELS"):
+        print("이미 게시된 릴스 — 업로드 없이 종료")
+        clear_pending_reel(key, folder.name)
+        return
     urls = host_images(folder, key)
     if not urls[-1].endswith(".mp4"):
         sys.exit("reel.mp4 없음 — 먼저 python reel.py 실행")
-    publish_reel(uid, tok, key, folder.name, urls[-1], caption)
+    try:
+        publish_reel(uid, tok, key, folder.name, urls[-1], caption)
+    except (SystemExit, requests.RequestException) as exc:
+        mark_pending_reel(key, folder.name, exc)
+        raise
 
 
 def find_posted(uid, tok, caption, kind=None):
     """캡션 첫 줄이 같은 최근 게시물 찾기 (kind: FEED / REELS / None)"""
     first = caption.strip().split("\n")[0].strip()
-    try:
-        data = requests.get(f"{API}/{uid}/media", params={"fields": "id,caption,media_product_type", "limit": 15,
-                                                          "access_token": tok}, timeout=30).json().get("data", [])
-    except Exception:
-        return None
+    response = requests.get(f"{API}/{uid}/media", params={"fields": "id,caption,media_product_type", "limit": 100,
+                                                         "access_token": tok}, timeout=30)
+    if not response.ok:
+        sys.exit(f"중복 조회 실패 HTTP {response.status_code} — 게시하지 않음")
+    payload = response.json()
+    if not isinstance(payload.get("data"), list):
+        sys.exit("중복 조회 응답 형식 오류 — 게시하지 않음")
+    data = payload["data"]
     return next((m for m in data if (m.get("caption") or "").strip().split("\n")[0].strip() == first
                  and (kind is None or m.get("media_product_type") == kind)), None)
 
@@ -111,7 +141,7 @@ def publish_checked(uid, tok, cid, caption, kind):
     """media_publish 가 오류를 돌려줘도 실제로 올라갔으면 성공으로 처리 (2026-12 인스타 가짜 403 대응)"""
     try:
         return post(f"{uid}/media_publish", tok, creation_id=cid)["id"]
-    except SystemExit as e:
+    except (SystemExit, requests.RequestException) as e:
         time.sleep(10)
         m = find_posted(uid, tok, caption, kind)
         if m:
@@ -155,27 +185,52 @@ def publish(folder, dry=False):
     if os.getenv("STORY") == "1" and (folder / "story.jpeg").exists():
         try:  # 스토리 실패해도 캐러셀은 이미 올라감
             publish_story(uid, tok, key, folder.name, urls[0].rsplit("/", 1)[0] + "/story.jpeg")
-        except SystemExit as e:
-            print(f"스토리 실패(캐러셀은 게시됨): {e}")
-    if reel_url and os.getenv("REEL_EVERY_DAY") != "1" and datetime.date.today().toordinal() % 2:
+        except (SystemExit, requests.RequestException) as e:
+            print(f"스토리 실패(캐러셀은 게시됨): {type(e).__name__}")
+    if reel_url and not should_publish_reel():
         print("릴스는 이틀에 한 번 — 오늘은 건너뜀")
         reel_url = None
     if reel_url:
         try:
             publish_reel(uid, tok, key, folder.name, reel_url, caption)
-        except SystemExit as e:  # 릴스 실패해도 캐러셀은 이미 올라감
-            print(f"릴스 실패(캐러셀은 게시됨): {e}")
+        except (SystemExit, requests.RequestException) as e:  # 릴스 실패해도 캐러셀은 이미 올라감
+            mark_pending_reel(key, folder.name, e)
+            print(f"릴스 실패(캐러셀은 게시됨): {type(e).__name__}")
+            return "reel_failed"
 
 
 def publish_reel(uid, tok, key, name, video_url, caption):
+    duplicate = find_posted(uid, tok, caption, "REELS")
+    if duplicate:
+        print("릴스가 이미 게시되어 건너뜀")
+        clear_pending_reel(key, name)
+        return duplicate["id"]
     # share_to_feed=false → 프로필 그리드엔 캐러셀만, 릴스 탭·추천에 릴스 노출
     rid = post(f"{uid}/media", tok, media_type="REELS", video_url=video_url,
                caption=caption, share_to_feed="false")["id"]
     wait_ready(rid, tok, tries=100)  # 영상 처리 최대 약 5분
     media_id = publish_checked(uid, tok, rid, caption, "REELS")
     log_post(key, name, media_id, "reel")
+    clear_pending_reel(key, name)
     print(f"릴스 게시 완료: {key} media_id={media_id}")
     first_comment(media_id, tok)
+    return media_id
+
+
+def mark_pending_reel(key, name, error):
+    """Persist a missed reel for explicit recovery without reposting the feed."""
+    path = ROOT / "reel_pending" / key / (name + ".json")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    # Only known locally produced errors may be logged; never persist request URLs/tokens.
+    reason = str(error) if isinstance(error, SystemExit) else type(error).__name__
+    path.write_text(json.dumps({"account": key, "folder": name,
+        "failed_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "error": reason, "recovery": "post-reel workflow with content/<account>/<folder>.json"},
+        ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def clear_pending_reel(key, name):
+    (ROOT / "reel_pending" / key / (name + ".json")).unlink(missing_ok=True)
 
 
 def publish_story(uid, tok, key, name, image_url):
@@ -202,15 +257,24 @@ def first_comment(media_id, tok):
     try:
         r = requests.post(f"{API}/{media_id}/comments",
                           data={"message": random.choice(FIRST_COMMENTS), "access_token": tok}, timeout=30)
-        print("첫 댓글:", r.status_code, r.text[:200])
+        print("첫 댓글:", r.status_code)
     except Exception as e:
-        print("첫 댓글 실패:", e)
+        print("첫 댓글 실패:", type(e).__name__)
 
 
 def log_post(key, name, media_id, kind):
+    extra = {}
+    meta = ROOT / "output" / key / name / "reel_meta.json"
+    if kind == "reel" and meta.exists():
+        extra["music_track"] = json.loads(meta.read_text(encoding="utf-8"))["music_track"]
     with (ROOT / "posted.jsonl").open("a", encoding="utf-8") as f:
         f.write(json.dumps({"account": key, "folder": name, "media_id": media_id, "type": kind,
-                            "posted_at": time.strftime("%Y-%m-%d %H:%M")}, ensure_ascii=False) + "\n")
+                            "posted_at": datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).isoformat(timespec="seconds"), **extra}, ensure_ascii=False) + "\n")
+
+
+def should_publish_reel():
+    today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).date()
+    return os.getenv("REEL_EVERY_DAY") == "1" or today.toordinal() % 2 == 0
 
 
 if __name__ == "__main__":

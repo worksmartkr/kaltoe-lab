@@ -1,0 +1,83 @@
+{
+  "topic": "아웃룩 검색",
+  "cover": {
+    "kicker": "OUTLOOK | 검색",
+    "title": "그 메일\n어디 갔는지\n*또 못 찾겠죠?*",
+    "subtitle": "보낸 사람·제목·날짜로 범위 좁히기",
+    "visual": {
+      "type": "code",
+      "label": "검색창",
+      "text": "from:김민수 hasattachments:yes"
+    }
+  },
+  "slides": [
+    {
+      "heading": "보낸 사람",
+      "body": "from:이름 으로 그 사람이 보낸 메일만 찾아요.",
+      "visual": {
+        "type": "code",
+        "label": "보낸 사람",
+        "text": "from:김민수"
+      }
+    },
+    {
+      "heading": "첨부 파일 있는 메일",
+      "body": "hasattachments:yes 를 붙이면 첨부 있는 메일만 나와요.",
+      "visual": {
+        "type": "code",
+        "label": "첨부",
+        "text": "hasattachments:yes"
+      }
+    },
+    {
+      "heading": "제목으로",
+      "body": "subject:단어 로 제목에 그 단어가 있는 메일만.",
+      "visual": {
+        "type": "code",
+        "label": "제목",
+        "text": "subject:견적서"
+      }
+    },
+    {
+      "heading": "기간",
+      "body": "received:지난주 / received:2027-01-01..2027-01-31 처럼 기간을 정해요.",
+      "visual": {
+        "type": "code",
+        "label": "기간",
+        "text": "received:지난주"
+      }
+    },
+    {
+      "heading": "조합하기",
+      "body": "띄어쓰기로 이어 쓰면 모든 조건을 동시에 만족하는 메일만 찾아요.",
+      "visual": {
+        "type": "code",
+        "label": "조합",
+        "text": "from:김민수 subject:견적\nhasattachments:yes"
+      },
+      "tip": "Ctrl+E로 검색창 바로 이동"
+    }
+  ],
+  "caption": "'그 첨부파일 어디 있더라' 스크롤만 5분 하고 있었다면 📜\n검색 명령어 몇 개면 3초 만에 찾아요.\n저장해두고 다음에 써보세요!",
+  "hashtags": [
+    "오피스팁",
+    "업무자동화",
+    "직장인꿀팁",
+    "사무직",
+    "칼퇴",
+    "생산성",
+    "컴퓨터꿀팁",
+    "아웃룩",
+    "메일정리"
+  ],
+  "art_direction": {
+    "version": "ac-20261210",
+    "category": "OUTLOOK",
+    "layout": "c-cut",
+    "palette": "cream",
+    "asset": "mail_overload",
+    "cue": "기억나는 조건부터\n차근차근 검색",
+    "variation": 3,
+    "takeaway": "기억나는 조건부터 · 차근차근 검색"
+  }
+}

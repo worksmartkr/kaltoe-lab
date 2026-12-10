@@ -1,1 +1,79 @@
-{"topic":"엑셀 이동 단축키","cover":{"kicker":"EXCEL | 단축키","title":"스크롤 대신\n*Ctrl+방향키*\n이동 단축키","subtitle":"10만 행도 1초 만에","visual":{"type":"code","label":"핵심","text":"Ctrl+↓  표 끝으로 이동\nCtrl+Shift+↓  끝까지 선택"}},"slides":[{"heading":"데이터 끝으로 점프","body":"연속된 데이터의 마지막 칸으로 바로 이동해요.","keys":["Ctrl","↓"]},{"heading":"끝까지 한 번에 선택","body":"현재 칸부터 데이터 끝까지 선택돼요. 열 전체 복사할 때 최고.","keys":["Ctrl","Shift","↓"]},{"heading":"맨 처음으로","body":"A1 칸으로 바로 돌아가요.","keys":["Ctrl","Home"]},{"heading":"마지막 사용 칸으로","body":"시트에서 데이터가 있는 가장 오른쪽 아래 칸으로 가요.","keys":["Ctrl","End"]},{"heading":"시트 넘기기","body":"옆 시트로 이동해요. 시트가 많을 때 마우스보다 빨라요.","keys":["Ctrl","PgDn"],"tip":"Ctrl+PgUp은 앞 시트로"}],"caption":"데이터 끝 찾으려고 마우스 휠 열심히 돌리고 있었다면 🖱️\nCtrl+방향키 하나면 1초 만에 끝.\n저장해두고 오늘 바로 써보세요!","hashtags":["엑셀","엑셀꿀팁","엑셀함수","업무자동화","직장인꿀팁","사무직","칼퇴","생산성","엑셀단축키"]}
+{
+  "topic": "엑셀 이동 단축키",
+  "cover": {
+    "kicker": "EXCEL | 단축키",
+    "title": "표 끝까지\n스크롤만\n*내리세요?*",
+    "subtitle": "Ctrl과 방향키로 데이터 경계 이동",
+    "visual": {
+      "type": "code",
+      "label": "핵심",
+      "text": "Ctrl+↓  표 끝으로 이동\nCtrl+Shift+↓  끝까지 선택"
+    }
+  },
+  "slides": [
+    {
+      "heading": "데이터 끝으로 점프",
+      "body": "연속된 데이터의 마지막 칸으로 바로 이동해요.",
+      "keys": [
+        "Ctrl",
+        "↓"
+      ]
+    },
+    {
+      "heading": "끝까지 한 번에 선택",
+      "body": "현재 칸부터 데이터 끝까지 선택돼요. 열 전체 복사할 때 최고.",
+      "keys": [
+        "Ctrl",
+        "Shift",
+        "↓"
+      ]
+    },
+    {
+      "heading": "맨 처음으로",
+      "body": "A1 칸으로 바로 돌아가요.",
+      "keys": [
+        "Ctrl",
+        "Home"
+      ]
+    },
+    {
+      "heading": "마지막 사용 칸으로",
+      "body": "시트에서 데이터가 있는 가장 오른쪽 아래 칸으로 가요.",
+      "keys": [
+        "Ctrl",
+        "End"
+      ]
+    },
+    {
+      "heading": "시트 넘기기",
+      "body": "옆 시트로 이동해요. 시트가 많을 때 마우스보다 빨라요.",
+      "keys": [
+        "Ctrl",
+        "PgDn"
+      ],
+      "tip": "Ctrl+PgUp은 앞 시트로"
+    }
+  ],
+  "caption": "데이터 끝 찾으려고 마우스 휠 열심히 돌리고 있었다면 🖱️\nCtrl+방향키 하나면 1초 만에 끝.\n저장해두고 오늘 바로 써보세요!",
+  "hashtags": [
+    "엑셀",
+    "엑셀꿀팁",
+    "엑셀함수",
+    "업무자동화",
+    "직장인꿀팁",
+    "사무직",
+    "칼퇴",
+    "생산성",
+    "엑셀단축키"
+  ],
+  "art_direction": {
+    "version": "ac-20261210",
+    "category": "EXCEL",
+    "layout": "c-band",
+    "palette": "mint",
+    "asset": "excel_overload",
+    "cue": "긴 표 이동은\n단축키로",
+    "variation": 17,
+    "takeaway": "긴 표 이동은 · 단축키로"
+  }
+}

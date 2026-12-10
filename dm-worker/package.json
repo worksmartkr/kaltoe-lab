@@ -1,0 +1,7 @@
+{
+  "name": "kaltoe-dm-worker",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test worker.test.js", "deploy": "wrangler deploy", "tail": "wrangler tail --format json" },
+  "devDependencies": { "wrangler": "4.172.1" }
+}

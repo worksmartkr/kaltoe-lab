@@ -1,73 +1,101 @@
-"""1회 실행: 계정마다 캐러셀 1개 → 렌더 + 릴스 영상 → (옵션) 캐러셀·릴스 게시.
-
-문안 출처
-  - queue/<계정>/*.json 이 있으면 파일명 순서대로 하나 꺼내 씀 (API 비용 0)
-  - 큐가 비었고 ANTHROPIC_API_KEY 가 있으면 generate.py 로 자동 생성
-
-  python run_daily.py                      # 렌더만 (큐에서 빼지 않음, 미리보기용)
-  python run_daily.py --publish            # 렌더 + 게시, 성공하면 큐에서 content/ 로 이동
-  python run_daily.py --accounts work
-"""
-import argparse, os, shutil, sys
+"""Render one queued post; publish only with --publish. Fail closed on API errors."""
+import argparse
+import datetime as dt
+import json
+import shutil
 from pathlib import Path
 
-from playwright.sync_api import sync_playwright
-
-import generate, render, publish, reel
+import requests
 
 ROOT = Path(__file__).parent
+KST = dt.timezone(dt.timedelta(hours=9))
 
 
 def next_content(key):
-    q = sorted((ROOT / "queue" / key).glob("*.json"))
-    if q:
-        return q[0]
-    if os.getenv("ANTHROPIC_API_KEY"):
-        return generate.generate(key)
-    sys.exit(f"queue/{key} 비었음 — 문안을 더 채워주세요")
-
-
-ap = argparse.ArgumentParser()
-ap.add_argument("--publish", action="store_true")
-ap.add_argument("--accounts", nargs="*")
-ap.add_argument("--skip-if-posted-today", action="store_true", help="오늘(KST) 이미 피드에 올렸으면 건너뜀")
-a = ap.parse_args()
+    queue = sorted((ROOT / "queue" / key).glob("*.json"))
+    if queue:
+        return queue[0]
+    raise RuntimeError(f"queue/{key} 비었음 — 검수한 문안을 추가하세요")
 
 
 def posted_today(key):
-    import datetime, requests
-    uid, tok = os.getenv(f"IG_{key.upper()}_USER_ID"), os.getenv(f"IG_{key.upper()}_TOKEN")
-    if not (uid and tok):
-        return False
-    r = requests.get(f"{publish.API}/{uid}/media", params={"fields": "timestamp", "limit": 1, "access_token": tok}, timeout=30)
-    data = r.json().get("data", []) if r.ok else []
-    if not data:
-        return False
-    ts = datetime.datetime.strptime(data[0]["timestamp"], "%Y-%m-%dT%H:%M:%S%z")
-    kst = datetime.timezone(datetime.timedelta(hours=9))
-    return ts.astimezone(kst).date() == datetime.datetime.now(kst).date()
+    import publish
+    uid, tok = publish.creds(key)
+    r = requests.get(f"{publish.API}/{uid}/media", params={"fields": "timestamp,media_product_type", "limit": 25, "access_token": tok}, timeout=30)
+    if not r.ok:
+        raise RuntimeError(f"오늘 게시 여부 조회 실패 (HTTP {r.status_code}); 게시를 중단합니다")
+    data = r.json()
+    if "data" not in data or not isinstance(data["data"], list):
+        raise RuntimeError("게시 조회 응답 형식이 잘못되었습니다")
+    today = dt.datetime.now(KST).date()
+    return any(m.get("media_product_type") == "FEED" and
+               dt.datetime.fromisoformat(m["timestamp"].replace("Z", "+00:00")).astimezone(KST).date() == today
+               for m in data["data"])
 
-keys = a.accounts or list(generate.load_accounts().keys())
-with sync_playwright() as p:
-    b = p.chromium.launch()
-    for k in keys:
-        try:
-            if a.skip_if_posted_today and posted_today(k):
-                print(f"[{k}] 오늘 이미 게시함 — 건너뜀")
+
+def archive_post(path, key):
+    dst = ROOT / "content" / key / path.name
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    if dst.exists():
+        if dst.read_bytes() != path.read_bytes():
+            raise RuntimeError(f"게시 완료 파일 충돌: {dst.name}")
+        path.unlink()
+    else:
+        shutil.move(str(path), str(dst))
+
+
+def run_account(key, browser, do_publish=False, skip_today=False, with_reel=True):
+    import render, publish, reel
+    if do_publish and skip_today and posted_today(key):
+        print(f"[{key}] 오늘 이미 피드 게시함 — 건너뜀")
+        return
+    for _ in range(100):
+        path = next_content(key)
+        if do_publish:
+            uid, tok = publish.creds(key)
+            caption = json.loads(path.read_text(encoding="utf-8"))["caption"]
+            duplicate = publish.find_posted(uid, tok, caption, "FEED")
+            if duplicate:
+                publish.log_post(key, path.stem, duplicate["id"], "carousel")
+                archive_post(path, key)
+                print(f"[{key}] 이미 게시된 {path.name} 보관")
                 continue
-            for _ in range(5):  # 이미 올라간 글이면 다음 글로 넘어가서 다시 시도
-                j = next_content(k)
-                out = render.render(j, b)
-                reel.make_reel(out)
-                if not a.publish:
-                    break
-                res = publish.publish(out)
-                if j.parent.parent.name == "queue":  # 게시 성공(또는 이미 게시됨) 후에만 큐에서 제거
-                    dst = ROOT / "content" / k / j.name
-                    dst.parent.mkdir(parents=True, exist_ok=True)
-                    shutil.move(j, dst)
-                if res != "dup":
-                    break
-        except SystemExit as e:
-            print(f"[{k}] 건너뜀: {e}")
-    b.close()
+        out = render.render(path, browser)
+        if with_reel and (not do_publish or publish.should_publish_reel()):
+            reel.make_reel(out)
+        if do_publish:
+            result = publish.publish(out)
+            archive_post(path, key)
+            if result == "reel_failed":
+                raise RuntimeError("피드는 게시됐지만 릴스가 실패했습니다. reel_pending을 확인하세요")
+            if result == "dup":
+                continue
+        return
+    raise RuntimeError("중복 큐가 100개를 넘습니다. 게시 이력을 확인하세요")
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--publish", action="store_true")
+    ap.add_argument("--accounts", nargs="+", default=["work"])
+    ap.add_argument("--skip-if-posted-today", action="store_true")
+    ap.add_argument("--no-reel", action="store_true", help="로컬 렌더 검수용")
+    args = ap.parse_args(argv)
+    from playwright.sync_api import sync_playwright
+    failures = []
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        try:
+            for key in args.accounts:
+                try:
+                    run_account(key, browser, args.publish, args.skip_if_posted_today, not args.no_reel)
+                except (Exception, SystemExit) as exc:
+                    print(f"[{key}] 실패: {type(exc).__name__} (게시 큐와 실행 로그를 확인하세요)")
+                    failures.append(key)
+        finally:
+            browser.close()
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

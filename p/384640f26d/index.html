@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>반복 작업 매크로가 필요하다면 | 칼퇴연구소</title>
+<meta name="robots" content="noindex"><style>
+*{box-sizing:border-box}body{margin:0;background:#1E1033;color:#FAF5FF;font-family:Pretendard,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;line-height:1.6}
+.wrap{max-width:720px;margin:0 auto;padding:28px 18px 60px}
+.kick{display:inline-block;background:#A78BFA;color:#1E1033;font-weight:800;font-size:13px;border-radius:99px;padding:4px 12px}
+h1{font-size:28px;line-height:1.3;margin:14px 0 6px}.sub{color:#C4B5FD;margin:0 0 22px}
+.step{background:#2E1A4D;border-radius:18px;padding:18px;margin:14px 0}
+.step h2{font-size:19px;margin:0 0 8px;display:flex;gap:10px;align-items:center}
+.n{flex:none;width:28px;height:28px;border-radius:50%;background:#A78BFA;color:#1E1033;font-size:15px;display:grid;place-items:center}
+.step p{margin:6px 0;color:#EDE9FE}.tip{background:#1E1033;border-left:4px solid #A78BFA;border-radius:8px;padding:8px 12px;font-size:15px}
+.code{position:relative;background:#0B0A10;border-radius:12px;padding:12px 70px 12px 14px;margin:10px 0}
+.code pre{margin:0;white-space:pre-wrap;word-break:break-all;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;color:#E9D5FF}
+.code .lab,.ba .lab{font-size:12px;color:#A78BFA;font-weight:700;margin-bottom:4px}
+.cp{position:absolute;top:10px;right:10px;border:0;border-radius:8px;background:#A78BFA;color:#1E1033;font-weight:800;padding:6px 10px;cursor:pointer}
+.tw{overflow-x:auto;margin:10px 0}table{border-collapse:collapse;font-size:14px;background:#fff;color:#111;border-radius:8px;overflow:hidden}
+th,td{border:1px solid #ddd;padding:5px 9px;white-space:nowrap}th{background:#F3F4F6;color:#6B7280;font-weight:600}
+td.hl{background:#DCFCE7;font-weight:700}td.bad{background:#FEE2E2;color:#B91C1C;font-weight:700}td.warn{background:#FEF9C3}
+.bagrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ba.b .lab{color:#FCA5A5}.ba.a .lab{color:#86EFAC}
+.ai{background:#1E1033;border-radius:12px;padding:10px 12px;margin:8px 0;white-space:pre-wrap}.ai span{font-size:12px;font-weight:800;color:#A78BFA;margin-right:8px}
+.checks{list-style:none;padding:0;margin:8px 0}.checks li{padding:4px 0}.checks b{margin-right:8px}
+.path{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}.path span{background:#1E1033;border:1px solid #A78BFA;border-radius:8px;padding:4px 10px}.path i{color:#A78BFA;font-style:normal}
+.keys kbd{display:inline-block;background:#FAF5FF;color:#1E1033;border-radius:8px;padding:3px 10px;font-weight:800;box-shadow:0 3px 0 #A78BFA;margin:2px}
+.foot{margin-top:28px;text-align:center;color:#C4B5FD}.foot a{color:#FAF5FF}
+.btn{display:inline-block;margin-top:10px;background:#A78BFA;color:#1E1033!important;text-decoration:none;font-weight:800;border-radius:12px;padding:12px 18px}
+body{background:#f1f7ff;color:#172026}.step{background:#fff;border:1px solid #d8e0dd}h1,h2{color:#172026}.step p{color:#263c32}.sub,.foot{color:#4b5e55}.kick,.n,.btn{background:#cce7ff;color:#092644!important}.step .tip{background:#edf5ef;color:#244b36;border-color:#32764e}.ai{background:#eef3f0;color:#172026}.ai span{color:#326548}.ba.b .lab{color:#9b2929}.ba.a .lab{color:#206444}.foot a{color:#225e48}.code pre{font-family:inherit;font-size:17px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}.code .lab{color:#dcff96}.cp{background:#dcff96;color:#17262b}</style></head><body><div class="wrap">
+<span class="kick">AI TIPS | 엑셀</span><h1>반복 작업 매크로가 필요하다면</h1><p class="sub">AI로 초안을 만들고 복사본에서 시험하기</p>
+<section class="step"><h2><span class="n">1</span>원하는 동작을 그대로</h2><p>&#x27;어느 시트, 어느 열, 무엇을&#x27; 순서로 설명하면 돼요.</p><div class="code"><div class="lab">프롬프트</div><pre>모든 시트에서 A열이 비어 있는
+행을 삭제하는 VBA 짜줘.</pre><button class="cp" onclick="cp(this)">복사</button></div></section><section class="step"><h2><span class="n">2</span>넣는 방법도 같이</h2><p>&#x27;초보라 넣는 방법도 알려줘&#x27;를 붙이면 Alt+F11부터 단계별로 알려줘요.</p></section><section class="step"><h2><span class="n">3</span>실행 전 백업</h2><p>매크로는 Ctrl+Z로 되돌릴 수 없어요. 꼭 파일을 복사해두고 실행하세요.</p></section><section class="step"><h2><span class="n">4</span>에러 나면 그대로 복붙</h2><p>오류 메시지와 노란 줄 코드를 그대로 붙여 넣으면 고쳐줘요.</p><div class="code"><div class="lab">다시 요청</div><pre>이 줄에서 &#x27;런타임 오류 1004&#x27;가
+떠. 고쳐줘.</pre><button class="cp" onclick="cp(this)">복사</button></div></section><section class="step"><h2><span class="n">5</span>저장은 .xlsm</h2><p>매크로가 든 파일은 &#x27;매크로 사용 통합 문서(.xlsm)&#x27;로 저장해야 해요.</p><p class="tip"><b>TIP</b> 회사 기밀 데이터는 붙여넣지 마세요</p></section>
+<div class="foot">매일 저녁 7시, 칼퇴 팁 올라가요 🏃<br>
+<a class="btn" href="https://www.instagram.com/worksmart.kr/">@worksmart.kr 팔로우</a><br><br>
+<a href="https://worksmartkr.github.io/kaltoe-lab/prompts/">보너스: 업무용 AI 프롬프트 30 →</a></div>
+</div><script>function cp(b){navigator.clipboard.writeText(b.parentNode.querySelector('pre').innerText).then(()=>{b.textContent='복사됨!';setTimeout(()=>b.textContent='복사',1200)})}</script>
+</body></html>

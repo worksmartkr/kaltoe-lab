@@ -40,12 +40,11 @@ const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
 async function verifySignature(req, body, secret) {
   const sig = req.headers.get("x-hub-signature-256") || "";
-  if (!secret || !sig.startsWith("sha256=")) return false;
+  if (!secret || !/^sha256=[a-fA-F0-9]{64}$/.test(sig)) return false;
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret),
-    { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(body));
-  const hex = [...new Uint8Array(mac)].map((b) => b.toString(16).padStart(2, "0")).join("");
-  return hex === sig.slice(7);
+    { name: "HMAC", hash: "SHA-256" }, false, ["verify"]);
+  const signature = Uint8Array.from(sig.slice(7).match(/../g), (h) => parseInt(h, 16));
+  return crypto.subtle.verify("HMAC", key, signature, new TextEncoder().encode(body));
 }
 
 async function graph(env, path, payload) {
@@ -56,7 +55,7 @@ async function graph(env, path, payload) {
     body: JSON.stringify(payload),
   });
   const j = await r.json().catch(() => ({}));
-  console.log(path, r.status, JSON.stringify(j));
+  console.log("GRAPH POST", r.status, j.error?.code || "ok");
   return { ok: r.ok, j };
 }
 
@@ -64,7 +63,7 @@ async function graphGet(env, path, fields) {
   const base = env.API_BASE || "https://graph.facebook.com/v25.0";
   const r = await fetch(`${base}/${path}?fields=${fields}&access_token=${encodeURIComponent(env.IG_TOKEN)}`);
   const j = await r.json().catch(() => ({}));
-  console.log("GET", path, r.status, JSON.stringify(j));
+  console.log("GRAPH GET", r.status, j.error?.code || "ok");
   return { ok: r.ok, j };
 }
 
@@ -96,13 +95,16 @@ async function offerFor(env, mediaId) {
 // 같은 사람이 같은 게시물에 여러 번 댓글 달면 첫 댓글에만 반응 (Cache API, 최선 노력)
 async function seenBefore(userId, mediaId) {
   const key = new Request(`https://kaltoe-dm.internal/seen/${userId}/${mediaId}`);
-  if (await caches.default.match(key)) return true;
+  return Boolean(await caches.default.match(key));
+}
+
+async function markSeen(userId, mediaId) {
+  const key = new Request(`https://kaltoe-dm.internal/seen/${userId}/${mediaId}`);
   await caches.default.put(key, new Response("1", { headers: { "cache-control": "max-age=2592000" } }));
-  return false;
 }
 
 async function handleComment(env, v) {
-  console.log("COMMENT", JSON.stringify(v));
+  console.log("COMMENT received");
   if (!v || !v.id || !v.from) return console.log("skip: 내용 없음");
   if (v.from.id === env.IG_USER_ID) return console.log("skip: 내 댓글");
   if (v.parent_id) return console.log("skip: 대댓글");
@@ -114,7 +116,10 @@ async function handleComment(env, v) {
     const dm = await graph(env, `${env.IG_USER_ID}/messages`, {
       recipient: { comment_id: v.id }, message: { text: LINK(offer) },
     });
-    if (dm.ok) await graph(env, `${v.id}/replies`, { message: pick(R_SENT) });
+    if (dm.ok) {
+      await markSeen(v.from.id, mediaId);
+      await graph(env, `${v.id}/replies`, { message: pick(R_SENT) });
+    }
     return;
   }
   // 미팔로워(false) 또는 확인 불가(null): 팔로우 요청 DM(버튼) + 팔로우 요청 대댓글
@@ -127,7 +132,10 @@ async function handleComment(env, v) {
       message: { text: ASK(offer).replace("아래 '팔로우 했어요' 버튼 누르기", "이 메시지에 '팔로우 했어요'라고 답장") },
     });
   }
-  if (dm.ok) await rememberOffer(v.from.id, mediaId);
+  if (dm.ok) {
+    await markSeen(v.from.id, mediaId);
+    await rememberOffer(v.from.id, mediaId);
+  }
   await graph(env, `${v.id}/replies`, { message: pick(!dm.ok ? R_FOLLOW : follows === false ? R_FOLLOW_DM : R_CHECK_DM) });
 }
 
@@ -173,7 +181,8 @@ async function dispatchDaily(env) {
     },
     body: JSON.stringify({ ref: "main", inputs: { publish: true } }),
   });
-  console.log("daily dispatch →", r.status, await r.text());
+  console.log("daily dispatch →", r.status);
+  if (!r.ok) throw new Error(`Daily dispatch failed: HTTP ${r.status}`);
 }
 
 export default {
@@ -196,7 +205,7 @@ export default {
       return new Response("bad signature", { status: 401 });
     }
     let data = {};
-    console.log("WEBHOOK", body.slice(0, 1500));
+    console.log("WEBHOOK received");
     try { data = JSON.parse(body); } catch { return new Response("bad json", { status: 400 }); }
     const jobs = [];
     for (const entry of data.entry || []) {
@@ -209,3 +218,6 @@ export default {
     return new Response("EVENT_RECEIVED", { status: 200 });
   },
 };
+
+// Named exports support offline tests; they do not add public HTTP endpoints.
+export { slugFor, verifySignature, seenBefore, markSeen, handleComment, handleMessage, dispatchDaily };

@@ -1,0 +1,101 @@
+{
+  "topic": "빠른 채우기",
+  "cover": {
+    "kicker": "EXCEL | 입력",
+    "title": "이름만 빼려고\n수식을\n*찾고 있어요?*",
+    "subtitle": "예시를 입력하고 Ctrl+E 눌러보기",
+    "visual": {
+      "type": "sheet",
+      "cols": [
+        "A",
+        "B"
+      ],
+      "rows": [
+        [
+          "메일",
+          "이름"
+        ],
+        [
+          "minsu@abc.com",
+          "minsu"
+        ],
+        [
+          "jieun@abc.com",
+          "jieun"
+        ],
+        [
+          "junho@abc.com",
+          "junho"
+        ]
+      ],
+      "hl": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ]
+      ]
+    }
+  },
+  "slides": [
+    {
+      "heading": "예시 하나만 쓰기",
+      "body": "옆 칸에 원하는 결과를 하나만 직접 써요. 메일 주소에서 아이디만 쓰는 식으로요.",
+      "icon": "✍️"
+    },
+    {
+      "heading": "Ctrl+E",
+      "body": "바로 아래 칸에서 Ctrl+E를 누르면 패턴을 읽어서 나머지를 채워줘요.",
+      "visual": {
+        "type": "code",
+        "label": "단축키",
+        "text": "Ctrl + E"
+      }
+    },
+    {
+      "heading": "합치기도 돼요",
+      "body": "'김' + '민수' → '김민수 님'처럼 여러 칸을 합친 모양도 예시만 주면 따라 해요.",
+      "icon": "🧩"
+    },
+    {
+      "heading": "결과는 값이에요",
+      "body": "수식이 아니라 값으로 들어가서 원본이 바뀌어도 따라 바뀌지 않아요. 고정 데이터에 쓰세요.",
+      "icon": "⚠️"
+    },
+    {
+      "heading": "안 되면 예시 하나 더",
+      "body": "패턴이 헷갈리면 두 번째 칸에도 예시를 쓰고 다시 Ctrl+E.",
+      "tip": "데이터 → 빠른 채우기 메뉴로도 실행",
+      "icon": "🔁"
+    }
+  ],
+  "caption": "LEFT, MID, FIND 조합 짜느라 10분 쓰고 있었다면 😮‍💨\n예시 한 칸 쓰고 Ctrl+E면 끝나요.\n저장해두고 다음 명단 정리 때 써보세요!",
+  "hashtags": [
+    "엑셀",
+    "엑셀꿀팁",
+    "엑셀함수",
+    "업무자동화",
+    "직장인꿀팁",
+    "사무직",
+    "칼퇴",
+    "생산성",
+    "빠른채우기"
+  ],
+  "art_direction": {
+    "version": "ac-20261210",
+    "category": "EXCEL",
+    "layout": "a-punch",
+    "palette": "cream",
+    "asset": "excel_aha",
+    "cue": "규칙을 보여주면\n빠르게 채우기",
+    "variation": 20,
+    "takeaway": "규칙을 보여주면 · 빠르게 채우기"
+  }
+}

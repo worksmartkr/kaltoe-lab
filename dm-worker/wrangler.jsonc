@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "polished-smoke-95d2",
+  "account_id": "b3e06fc8f229ec02a9b4c0c7010d881f",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-10",
+  "workers_dev": true,
+  "preview_urls": false,
+  "keep_vars": true,
+  "vars": { "IG_USER_ID": "17841438430452513" },
+  "triggers": { "crons": ["50 9 * * *"] },
+  "observability": { "enabled": true }
+}

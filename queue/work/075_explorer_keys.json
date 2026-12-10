@@ -1,0 +1,92 @@
+{
+  "topic": "파일 탐색기",
+  "cover": {
+    "kicker": "WINDOWS | 단축키",
+    "title": "파일 찾다가\n폴더만\n*계속 열어요?*",
+    "subtitle": "탐색기 이동과 검색에 쓰는 단축키",
+    "visual": {
+      "type": "checks",
+      "items": [
+        {
+          "icon": "📂",
+          "text": "Win+E 탐색기 열기"
+        },
+        {
+          "icon": "👁️",
+          "text": "Alt+P 미리보기"
+        },
+        {
+          "icon": "✏️",
+          "text": "F2 이름 바꾸기"
+        }
+      ]
+    }
+  },
+  "slides": [
+    {
+      "heading": "Win+E",
+      "body": "어디서든 파일 탐색기를 바로 열어요.",
+      "visual": {
+        "type": "code",
+        "label": "열기",
+        "text": "Win + E"
+      }
+    },
+    {
+      "heading": "Alt+P",
+      "body": "미리보기 창을 켜면 파일을 열지 않고 내용을 볼 수 있어요.",
+      "visual": {
+        "type": "code",
+        "label": "미리보기",
+        "text": "Alt + P"
+      }
+    },
+    {
+      "heading": "F2로 이름 바꾸기",
+      "body": "여러 파일을 선택하고 F2를 누르면 '보고서 (1), (2)…'처럼 한 번에 바꿔요.",
+      "visual": {
+        "type": "code",
+        "label": "이름",
+        "text": "F2"
+      }
+    },
+    {
+      "heading": "Ctrl+Shift+N",
+      "body": "새 폴더를 바로 만들어요.",
+      "visual": {
+        "type": "code",
+        "label": "새 폴더",
+        "text": "Ctrl + Shift + N"
+      }
+    },
+    {
+      "heading": "경로 복사",
+      "body": "파일을 Shift+우클릭 → '경로로 복사'. 메일에 위치 공유할 때 편해요.",
+      "tip": "윈도우 11은 Ctrl+Shift+C",
+      "icon": "📋"
+    }
+  ],
+  "caption": "파일 하나 찾느라 폴더 열었다 닫았다 하고 있었다면 📁\n탐색기 단축키 5개면 확 빨라져요.\n저장해두고 오늘 바로 써보세요!",
+  "hashtags": [
+    "오피스팁",
+    "업무자동화",
+    "직장인꿀팁",
+    "사무직",
+    "칼퇴",
+    "생산성",
+    "컴퓨터꿀팁",
+    "윈도우단축키",
+    "단축키",
+    "파일정리"
+  ],
+  "art_direction": {
+    "version": "ac-20261210",
+    "category": "WINDOWS",
+    "layout": "a-punch",
+    "palette": "mint",
+    "asset": "windows_shortcut",
+    "cue": "자주 쓰는 동작\n손에 익히기",
+    "variation": 4,
+    "takeaway": "자주 쓰는 동작 · 손에 익히기"
+  }
+}

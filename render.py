@@ -254,6 +254,9 @@ def mag_slides(c, acc):
 
 
 def slides_html(c, acc):
+    if c.get("art_direction", {}).get("version") == "ac-20261210":
+        import editorial
+        return editorial.slides(c, acc, visual_html)
     if acc["theme"].get("layout") == "magazine":
         return mag_slides(c, acc)
     t = acc["theme"]
@@ -314,7 +317,12 @@ img{{width:860px;border-radius:36px;box-shadow:0 30px 80px rgba(0,0,0,.55);trans
 <div class="s">댓글 아무거나 남기면<br>정리본을 DM으로 보내드려요 💬</div>
 <div class="h">{esc(acc['handle'])}</div></body></html>"""
     pg = browser.new_page(viewport={"width": 1080, "height": 1920})
-    pg.set_content(html_, wait_until="networkidle")
+    if (ROOT / "branding/fonts/Pretendard-Black.woff2").exists():
+        import editorial
+        html_ = html_.replace('<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">', '<style>' + editorial.font_css() + '</style>')
+        html_ = html_.replace('font-family:' + FONT, 'font-family:Kaltoe,sans-serif')
+    pg.set_content(html_, wait_until="load")
+    pg.evaluate("() => document.fonts.ready")
     f = out_dir / "story.jpeg"
     pg.screenshot(path=str(f), type="jpeg", quality=92)
     pg.close()
@@ -326,12 +334,22 @@ def render(json_path, browser):
     key = json_path.parent.name
     acc = yaml.safe_load((ROOT / "accounts.yaml").read_text(encoding="utf-8"))["accounts"][key]
     c = json.loads(json_path.read_text(encoding="utf-8"))
+    if c.get("art_direction"):
+        import editorial
+        bg, ink, accent, paper = editorial.PALETTES[c["art_direction"]["palette"]]
+        acc = {**acc, "theme": {**acc["theme"], "bg": bg, "card": bg, "text": ink, "sub": ink, "accent": accent}}
     out_dir = ROOT / "output" / key / json_path.stem
     out_dir.mkdir(parents=True, exist_ok=True)
     pg = browser.new_page(viewport={"width": W, "height": H})
     files = []
     for i, h in enumerate(slides_html(c, acc), 1):
-        pg.set_content(h, wait_until="networkidle")
+        pg.set_content(h, wait_until="load" if c.get("art_direction") else "networkidle")
+        if c.get("art_direction"):
+            import editorial
+            editorial.prepare_page(pg)
+            issues = editorial.validate_page(pg)
+            if issues:
+                raise ValueError(f"{json_path.name} slide {i}: {issues}")
         over = pg.evaluate("""() => [...document.querySelectorAll('.pad, .panel, .card, .cover-txt, .cover-art')].some(p => {
             const r = p.getBoundingClientRect();
             return [...p.querySelectorAll('*')].some(k => { const b = k.getBoundingClientRect();
@@ -344,6 +362,8 @@ def render(json_path, browser):
     pg.close()
     make_story(browser, files[0], acc, out_dir)
     caption = with_dm_cta(c["caption"]) + "\n\n" + " ".join("#" + h.lstrip("#") for h in c.get("hashtags", []))
+    if c.get("art_direction"):
+        caption += "\n\n※ 표지의 인물과 장면은 AI로 제작한 가상 이미지입니다."
     pages.build(c, acc)  # 정리본 페이지 p/<slug>/index.html (DM으로 보낼 링크)
     (out_dir / "caption.txt").write_text(caption, encoding="utf-8")
     print(f"렌더: {out_dir} ({len(files)}장)")

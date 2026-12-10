@@ -1,0 +1,76 @@
+{
+  "topic": "화면 캡처",
+  "cover": {
+    "kicker": "WINDOWS | 단축키",
+    "title": "화면 캡처\n원하는 곳만\n*딱 잘라요*",
+    "subtitle": "Win+Shift+S로 영역을 선택하는 법",
+    "visual": {
+      "type": "code",
+      "label": "단축키",
+      "text": "Win + Shift + S"
+    }
+  },
+  "slides": [
+    {
+      "heading": "원하는 부분만",
+      "body": "Win+Shift+S를 누르고 드래그하면 그 부분만 캡처돼요. 바로 Ctrl+V로 붙여넣기.",
+      "visual": {
+        "type": "code",
+        "label": "캡처",
+        "text": "Win + Shift + S"
+      }
+    },
+    {
+      "heading": "모양 고르기",
+      "body": "위쪽 메뉴에서 사각형, 자유형, 창, 전체 화면을 고를 수 있어요.",
+      "icon": "⬛"
+    },
+    {
+      "heading": "펜으로 표시",
+      "body": "캡처 후 뜨는 알림을 누르면 펜·형광펜으로 표시하고 저장할 수 있어요.",
+      "icon": "🖍️"
+    },
+    {
+      "heading": "PrtSc 키에 연결",
+      "body": "설정에서 'PrtSc 키로 캡처 도구 열기'를 켜면 키 하나로 돼요.",
+      "visual": {
+        "type": "path",
+        "steps": [
+          "설정",
+          "접근성",
+          "키보드",
+          "PrtSc"
+        ]
+      }
+    },
+    {
+      "heading": "글자도 복사",
+      "body": "캡처 도구의 '텍스트 작업'으로 이미지 속 글자를 복사할 수 있어요.",
+      "tip": "윈도우 11 최신 버전 기준",
+      "icon": "🔤"
+    }
+  ],
+  "caption": "캡처하려고 프로그램 따로 깔고 있었다면 📸\nWin+Shift+S 하나면 충분해요.\n저장해두고 오늘 바로 써보세요!",
+  "hashtags": [
+    "오피스팁",
+    "업무자동화",
+    "직장인꿀팁",
+    "사무직",
+    "칼퇴",
+    "생산성",
+    "컴퓨터꿀팁",
+    "윈도우단축키",
+    "단축키",
+    "화면캡처"
+  ],
+  "art_direction": {
+    "version": "ac-20261210",
+    "category": "WINDOWS",
+    "layout": "a-split",
+    "palette": "cream",
+    "asset": "windows_shortcut",
+    "cue": "필요한 부분만\n깔끔하게 전달",
+    "variation": 2,
+    "takeaway": "필요한 부분만 · 깔끔하게 전달"
+  }
+}

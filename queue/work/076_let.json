@@ -1,0 +1,75 @@
+{
+  "topic": "LET 함수",
+  "cover": {
+    "kicker": "EXCEL | 함수",
+    "title": "같은 계산이\n수식에 자꾸\n*반복된다면*",
+    "subtitle": "LET으로 계산에 이름 붙이기",
+    "visual": {
+      "type": "code",
+      "label": "LET",
+      "text": "=LET(합,SUM(B2:B10),\n 합*1.1)"
+    }
+  },
+  "slides": [
+    {
+      "heading": "이런 수식 있죠",
+      "body": "같은 SUM이 수식 안에 세 번씩 반복되면 읽기도 고치기도 힘들어요.",
+      "visual": {
+        "type": "code",
+        "label": "반복",
+        "text": "=IF(SUM(B2:B10)>100,\n SUM(B2:B10)*0.9,\n SUM(B2:B10))"
+      }
+    },
+    {
+      "heading": "이름 붙이기",
+      "body": "LET(이름, 계산, 결과) 순서로 써요. 계산은 한 번만 해요.",
+      "visual": {
+        "type": "code",
+        "label": "LET",
+        "text": "=LET(합,SUM(B2:B10),\n IF(합>100,합*0.9,합))"
+      }
+    },
+    {
+      "heading": "여러 개도 돼요",
+      "body": "이름, 계산을 짝으로 계속 이어 쓸 수 있어요.",
+      "visual": {
+        "type": "code",
+        "label": "여러 개",
+        "text": "=LET(매출,C2,원가,D2,\n (매출-원가)/매출)"
+      }
+    },
+    {
+      "heading": "빨라져요",
+      "body": "같은 계산을 한 번만 하니 큰 파일에서 속도도 좋아져요.",
+      "icon": "⚡"
+    },
+    {
+      "heading": "이름 규칙",
+      "body": "셀 주소처럼 보이는 이름(A1 등)은 못 써요. 한글 이름도 가능해요.",
+      "tip": "Microsoft 365 / 엑셀 2021",
+      "icon": "🏷️"
+    }
+  ],
+  "caption": "수식 안에 같은 계산이 몇 번씩 반복되고 있다면 🔁\nLET으로 이름 붙이면 짧고 읽기 쉬워져요.\n저장해두고 다음 수식 짤 때 써보세요!",
+  "hashtags": [
+    "엑셀",
+    "엑셀꿀팁",
+    "엑셀함수",
+    "업무자동화",
+    "직장인꿀팁",
+    "사무직",
+    "칼퇴",
+    "생산성",
+    "LET함수"
+  ],
+  "art_direction": {
+    "version": "ac-20261210",
+    "category": "EXCEL",
+    "layout": "a-split",
+    "palette": "forest",
+    "asset": "excel_focus",
+    "cue": "긴 수식을\n읽기 쉽게",
+    "variation": 30,
+    "takeaway": "긴 수식을 · 읽기 쉽게"
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "topic": "선택하여 붙여넣기",
+  "cover": {
+    "kicker": "EXCEL | 단축키",
+    "title": "붙여넣었더니\n서식까지\n*망가졌나요?*",
+    "subtitle": "값·수식·서식 중 필요한 것만 붙이기",
+    "visual": {
+      "type": "checks",
+      "items": [
+        {
+          "icon": "🔢",
+          "text": "값만 붙여넣기"
+        },
+        {
+          "icon": "🎨",
+          "text": "서식만 붙여넣기"
+        },
+        {
+          "icon": "🔄",
+          "text": "행/열 바꿈"
+        }
+      ]
+    }
+  },
+  "slides": [
+    {
+      "heading": "Ctrl+Alt+V",
+      "body": "복사한 뒤 Ctrl+Alt+V를 누르면 '선택하여 붙여넣기' 창이 떠요.",
+      "visual": {
+        "type": "code",
+        "label": "단축키",
+        "text": "Ctrl + Alt + V"
+      }
+    },
+    {
+      "heading": "값만 (V)",
+      "body": "수식은 빼고 결과 숫자만 붙여요. 다른 파일로 보낼 때 #REF! 걱정이 없어요.",
+      "icon": "🔢"
+    },
+    {
+      "heading": "서식만 (T)",
+      "body": "색·테두리·글꼴만 그대로 옮겨요. 표 양식을 맞출 때 편해요.",
+      "icon": "🎨"
+    },
+    {
+      "heading": "행/열 바꿈 (E)",
+      "body": "가로로 된 표를 세로로, 세로를 가로로 한 번에 돌려요.",
+      "icon": "🔄"
+    },
+    {
+      "heading": "연산하며 붙이기",
+      "body": "빈 칸에 1000을 복사하고 '나누기'로 붙이면 원 단위를 천 원 단위로 한 번에 바꿔요.",
+      "tip": "창에서 괄호 안 글자 키로 바로 선택",
+      "icon": "➗"
+    }
+  ],
+  "caption": "붙여넣었더니 수식 깨지고 서식 엉망 된 적 있다면 😵\nCtrl+Alt+V 하나만 기억하세요.\n저장해두고 보고서 정리할 때 써보세요!",
+  "hashtags": [
+    "엑셀",
+    "엑셀꿀팁",
+    "엑셀함수",
+    "업무자동화",
+    "직장인꿀팁",
+    "사무직",
+    "칼퇴",
+    "생산성",
+    "엑셀단축키"
+  ],
+  "art_direction": {
+    "version": "ac-20261210",
+    "category": "EXCEL",
+    "layout": "c-band",
+    "palette": "forest",
+    "asset": "excel_overload",
+    "cue": "복사한 것 중\n필요한 것만",
+    "variation": 21,
+    "takeaway": "복사한 것 중 · 필요한 것만"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "created": "2026-12-10",
+  "source": "Procedural original synthesis in music.py; no third-party recordings or samples.",
+  "rotation": "1,2,3,4,5,1; advances only after successful reel publication",
+  "tracks": [
+    {
+      "id": 1,
+      "name": "기분 좋은 출근길",
+      "style": "bright-pop",
+      "bpm": 108,
+      "tone": "piano",
+      "key": 0,
+      "seed": 101
+    },
+    {
+      "id": 2,
+      "name": "퇴근 버튼",
+      "style": "light-disco",
+      "bpm": 118,
+      "tone": "pluck",
+      "key": 2,
+      "seed": 202
+    },
+    {
+      "id": 3,
+      "name": "작은 발견",
+      "style": "marimba-pop",
+      "bpm": 112,
+      "tone": "marimba",
+      "key": 5,
+      "seed": 303
+    },
+    {
+      "id": 4,
+      "name": "한 번에 완료",
+      "style": "fresh-synthpop",
+      "bpm": 124,
+      "tone": "synth",
+      "key": 7,
+      "seed": 404
+    },
+    {
+      "id": 5,
+      "name": "가벼운 발걸음",
+      "style": "piano-bounce",
+      "bpm": 102,
+      "tone": "bell",
+      "key": 9,
+      "seed": 505
+    }
+  ]
+}
