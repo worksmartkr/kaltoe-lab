@@ -44,6 +44,9 @@ def main():
         result["subscription_apps"] = [{k: a.get(k) for k in ("id", "name", "subscribed_fields")} for a in subscribed.get("data", [])]
         result["checks"]["webhook_app_present"] = {"ok": bool(subscribed.get("data"))}
     media = get("recent_media", uid + "/media", fields="id,caption,timestamp,media_product_type,permalink", limit=50)
+    stories = get("active_stories", uid + "/stories", fields="id,timestamp,media_product_type", limit=50)
+    if stories is not None:
+        result["active_stories"] = stories.get("data", [])
     if media:
         for item in media.get("data", []):
             result["recent_media"].append({**{k: item.get(k) for k in ("id", "timestamp", "media_product_type", "permalink")}, "caption_first_line": (item.get("caption") or "").strip().split("\n")[0]})
