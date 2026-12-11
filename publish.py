@@ -108,6 +108,10 @@ def publish_reel_only(folder):
     key = folder.parent.name
     caption = (folder / "caption.txt").read_text(encoding="utf-8")
     uid, tok = creds(key)
+    if posted_record(key, folder.name, "reel"):
+        print("성공 이력이 있는 릴스 — 건너뜀")
+        clear_pending_reel(key, folder.name)
+        return
     if find_posted(uid, tok, caption, "REELS"):
         print("이미 게시된 릴스 — 업로드 없이 종료")
         clear_pending_reel(key, folder.name)
@@ -166,7 +170,10 @@ def publish(folder, dry=False):
     if dup:
         print(f"이미 게시된 글 — 건너뜀 (media_id={dup['id']})")
         log_post(key, folder.name, dup["id"], "carousel")
-        return "dup"
+        result = publish_extras_only(folder)
+        return result or "dup"
+    if not all((folder / name).exists() for name in ("reel.mp4", "story.jpeg")):
+        sys.exit("릴스/스토리 파일 누락 — 세 형식을 모두 생성한 뒤 게시하세요")
     urls = host_images(folder, key)
     reel_url = urls.pop() if urls[-1].endswith(".mp4") else None
     children = []
@@ -180,29 +187,72 @@ def publish(folder, dry=False):
     log_post(key, folder.name, media_id, "carousel")
     print(f"게시 완료: {key} media_id={media_id}")
     first_comment(media_id, tok)
-    # 2026-12 인스타 API 차단 이후 활동량 줄이기: 스토리는 STORY=1 일 때만, 릴스는 이틀에 한 번 (REEL_EVERY_DAY=1 이면 매일)
-    import datetime
-    if os.getenv("STORY") == "1" and (folder / "story.jpeg").exists():
-        try:  # 스토리 실패해도 캐러셀은 이미 올라감
-            publish_story(uid, tok, key, folder.name, urls[0].rsplit("/", 1)[0] + "/story.jpeg")
-        except (SystemExit, requests.RequestException) as e:
-            print(f"스토리 실패(캐러셀은 게시됨): {type(e).__name__}")
-    if reel_url and not should_publish_reel():
-        print("릴스는 이틀에 한 번 — 오늘은 건너뜀")
-        reel_url = None
-    if reel_url:
+    return publish_extras(folder, uid, tok, urls[0].rsplit("/", 1)[0], reel_url, caption)
+
+
+def posted_record(key, name, kind):
+    path = ROOT / "posted.jsonl"
+    if path.exists():
+        for line in reversed(path.read_text(encoding="utf-8").splitlines()):
+            if line.strip():
+                record = json.loads(line)
+                if (record.get("account"), record.get("folder"), record.get("type")) == (key, name, kind):
+                    return record
+    return None
+
+
+def publish_extras_only(folder):
+    """Recover only missing formats of an already published feed item."""
+    folder = Path(folder)
+    key, name = folder.parent.name, folder.name
+    if all(posted_record(key, name, kind) for kind in ("reel", "story")):
+        print("릴스·스토리 모두 게시 완료 — 건너뜀")
+        return
+    uid, tok = creds(key)
+    caption = (folder / "caption.txt").read_text(encoding="utf-8")
+    if not posted_record(key, name, "carousel") and not find_posted(uid, tok, caption, "FEED"):
+        sys.exit("원본 피드 게시를 확인하지 못했습니다 — 복구 중단")
+    urls = host_images(folder, key)
+    reel_url = urls.pop() if urls[-1].endswith(".mp4") else None
+    return publish_extras(folder, uid, tok, urls[0].rsplit("/", 1)[0], reel_url, caption)
+
+
+def publish_extras(folder, uid, tok, base_url, reel_url, caption):
+    """Attempt each missing format independently; a partial failure fails the run."""
+    key, name = folder.parent.name, folder.name
+    failed = []
+    for kind in ("story", "reel"):
+        if posted_record(key, name, kind):
+            print(f"{kind} 성공 이력 확인 — 건너뜀")
+            continue
         try:
-            publish_reel(uid, tok, key, folder.name, reel_url, caption)
-        except (SystemExit, requests.RequestException) as e:  # 릴스 실패해도 캐러셀은 이미 올라감
-            mark_pending_reel(key, folder.name, e)
-            print(f"릴스 실패(캐러셀은 게시됨): {type(e).__name__}")
-            return "reel_failed"
+            if kind == "story":
+                if not (folder / "story.jpeg").exists():
+                    raise RuntimeError("story.jpeg missing")
+                publish_story(uid, tok, key, name, base_url + "/story.jpeg")
+            else:
+                if not reel_url:
+                    raise RuntimeError("reel.mp4 missing")
+                publish_reel(uid, tok, key, name, reel_url, caption)
+        except (Exception, SystemExit) as exc:
+            if kind == "story":
+                save_pending_story(key, name, error=exc)
+            else:
+                mark_pending_reel(key, name, exc)
+            failed.append(kind)
+            print(f"{kind} 실패(피드는 게시됨): {type(exc).__name__}")
+    return "extras_failed" if failed else None
 
 
 def publish_reel(uid, tok, key, name, video_url, caption):
+    record = posted_record(key, name, "reel")
+    if record:
+        clear_pending_reel(key, name)
+        return record["media_id"]
     duplicate = find_posted(uid, tok, caption, "REELS")
     if duplicate:
         print("릴스가 이미 게시되어 건너뜀")
+        log_post(key, name, duplicate["id"], "reel")
         clear_pending_reel(key, name)
         return duplicate["id"]
     # share_to_feed=false → 프로필 그리드엔 캐러셀만, 릴스 탭·추천에 릴스 노출
@@ -234,11 +284,63 @@ def clear_pending_reel(key, name):
 
 
 def publish_story(uid, tok, key, name, image_url):
-    sid = post(f"{uid}/media", tok, media_type="STORIES", image_url=image_url)["id"]
+    record = posted_record(key, name, "story")
+    pending = ROOT / "story_pending" / key / (name + ".json")
+    if record:
+        pending.unlink(missing_ok=True)
+        return record["media_id"]
+    state = json.loads(pending.read_text(encoding="utf-8")) if pending.exists() else {}
+    sid = state.get("container_id")
+    if sid:
+        status = container_status(sid, tok)
+        if status == "PUBLISHED":
+            # Stories have no caption to reconcile against. Preserve the confirmed
+            # container instead of inventing a media ID or creating a duplicate.
+            log_post(key, name, None, "story", container_id=sid)
+            pending.unlink(missing_ok=True)
+            print("스토리 기존 컨테이너 게시 완료 확인")
+            return
+        if status in ("ERROR", "EXPIRED"):
+            sid = None
+        elif status not in ("FINISHED", "IN_PROGRESS"):
+            sys.exit("스토리 이전 게시 상태 불명 — 중복 방지를 위해 중단")
+    if not sid:
+        sid = post(f"{uid}/media", tok, media_type="STORIES", image_url=image_url)["id"]
+        save_pending_story(key, name, container_id=sid)
     wait_ready(sid, tok)
-    media_id = post(f"{uid}/media_publish", tok, creation_id=sid)["id"]
-    log_post(key, name, media_id, "story")
+    try:
+        media_id = post(f"{uid}/media_publish", tok, creation_id=sid)["id"]
+    except (SystemExit, requests.RequestException):
+        time.sleep(10)
+        if container_status(sid, tok) != "PUBLISHED":
+            raise
+        media_id = None
+    log_post(key, name, media_id, "story", container_id=sid)
+    pending.unlink(missing_ok=True)
     print(f"스토리 게시 완료: {key} media_id={media_id}")
+    return media_id
+
+
+def container_status(cid, tok):
+    response = requests.get(f"{API}/{cid}", params={"fields": "status_code", "access_token": tok}, timeout=30)
+    if not response.ok:
+        sys.exit(f"컨테이너 조회 실패 HTTP {response.status_code}")
+    status = response.json().get("status_code")
+    if not status:
+        sys.exit("컨테이너 조회 응답 형식 오류")
+    return status
+
+
+def save_pending_story(key, name, container_id=None, error=None):
+    path = ROOT / "story_pending" / key / (name + ".json")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    state = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    state.update(account=key, folder=name, updated_at=datetime.datetime.now(datetime.timezone.utc).isoformat())
+    if container_id:
+        state["container_id"] = container_id
+    if error is not None:
+        state["error"] = str(error) if isinstance(error, SystemExit) else type(error).__name__
+    path.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 FIRST_COMMENTS = [
@@ -262,8 +364,9 @@ def first_comment(media_id, tok):
         print("첫 댓글 실패:", type(e).__name__)
 
 
-def log_post(key, name, media_id, kind):
-    extra = {}
+def log_post(key, name, media_id, kind, **extra):
+    if posted_record(key, name, kind):
+        return
     meta = ROOT / "output" / key / name / "reel_meta.json"
     if kind == "reel" and meta.exists():
         extra["music_track"] = json.loads(meta.read_text(encoding="utf-8"))["music_track"]
@@ -272,33 +375,17 @@ def log_post(key, name, media_id, kind):
                             "posted_at": datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).isoformat(timespec="seconds"), **extra}, ensure_ascii=False) + "\n")
 
 
-def should_publish_reel():
-    kst = datetime.timezone(datetime.timedelta(hours=9))
-    now = datetime.datetime.now(kst)
-    today = now.date()
-    log = ROOT / "posted.jsonl"
-    if log.exists():
-        for line in log.read_text(encoding="utf-8").splitlines():
-            if not line.strip():
-                continue
-            item = json.loads(line)
-            if item.get("type") == "reel" and item.get("account") == "work":
-                stamp = datetime.datetime.fromisoformat(item["posted_at"])
-                if stamp.tzinfo is None:
-                    stamp = stamp.replace(tzinfo=kst)
-                if stamp.astimezone(kst).date() == today:
-                    return False  # A manual recovery counts toward today's reel.
-    for path in (ROOT / "reel_pending/work").glob("*.json"):
-        stamp = datetime.datetime.fromisoformat(json.loads(path.read_text(encoding="utf-8"))["failed_at"])
-        if now - stamp < datetime.timedelta(hours=24):
-            return False  # No automatic rapid retries after a failed reel.
-    return os.getenv("REEL_EVERY_DAY") == "1" or today.toordinal() % 2 == 0
-
-
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("folder")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--reel-only", action="store_true")
+    ap.add_argument("--extras-only", action="store_true", help="기존 피드의 누락 릴스·스토리만 복구")
     a = ap.parse_args()
-    publish_reel_only(a.folder) if a.reel_only else publish(a.folder, a.dry_run)
+    if a.dry_run and (a.reel_only or a.extras_only):
+        ap.error("--dry-run은 단독으로 사용하세요")
+    if a.reel_only and a.extras_only:
+        ap.error("복구 형식을 하나만 선택하세요")
+    result = publish_extras_only(a.folder) if a.extras_only else publish_reel_only(a.folder) if a.reel_only else publish(a.folder, a.dry_run)
+    if result == "extras_failed":
+        sys.exit("누락된 형식이 있습니다 — pending 이력을 확인하세요")

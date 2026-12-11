@@ -127,8 +127,8 @@ def test_reel_failure_archives_successful_feed_but_fails_run(tmp_path, monkeypat
     monkeypatch.setattr(publish, 'creds', lambda k: ('id','token'))
     monkeypatch.setattr(publish, 'find_posted', lambda *a: None)
     monkeypatch.setattr(render, 'render', lambda *a: tmp_path/'output')
-    monkeypatch.setattr(publish, 'publish', lambda *a: 'reel_failed')
-    with pytest.raises(RuntimeError, match='릴스가 실패'):
+    monkeypatch.setattr(publish, 'publish', lambda *a: 'extras_failed')
+    with pytest.raises(RuntimeError, match='누락'):
         run_daily.run_account('work', None, do_publish=True, with_reel=False)
     assert (tmp_path/'content/work/001.json').exists()
     assert not (queue/'001.json').exists()
@@ -174,22 +174,146 @@ def test_changed_reel_audio_never_reuses_previous_public_url(tmp_path, monkeypat
     assert old.endswith('.mp4') and new.endswith('.mp4')
 
 
-def test_recovered_reel_counts_toward_daily_reel_limit(tmp_path, monkeypatch):
-    monkeypatch.setattr(publish,'ROOT',tmp_path)
-    monkeypatch.setenv('REEL_EVERY_DAY','1')
-    assert publish.should_publish_reel()
-    event={'type':'reel','account':'work','posted_at':dt.datetime.now(run_daily.KST).isoformat()}
-    (tmp_path/'posted.jsonl').write_text(json.dumps(event),encoding='utf-8')
-    assert not publish.should_publish_reel()
+def output_folder(tmp_path):
+    folder = tmp_path / "output/work/new"
+    folder.mkdir(parents=True)
+    (folder / "story.jpeg").write_bytes(b"story")
+    (folder / "caption.txt").write_text("new caption", encoding="utf-8")
+    return folder
 
 
-def test_failed_reel_has_a_24_hour_automatic_cooldown(tmp_path, monkeypatch):
-    monkeypatch.setattr(publish,'ROOT',tmp_path)
-    monkeypatch.setenv('REEL_EVERY_DAY','1')
-    publish.mark_pending_reel('work','sample',SystemExit('API 오류 HTTP 403, code=4, subcode=2207051'))
-    assert not publish.should_publish_reel()
-    path=tmp_path/'reel_pending/work/sample.json'
-    record=json.loads(path.read_text('utf-8'))
-    record['failed_at']=(dt.datetime.now(dt.timezone.utc)-dt.timedelta(hours=25)).isoformat()
-    path.write_text(json.dumps(record),encoding='utf-8')
-    assert publish.should_publish_reel()
+def test_all_formats_are_default_even_after_another_reel_today(tmp_path, monkeypatch):
+    monkeypatch.setattr(publish, "ROOT", tmp_path)
+    monkeypatch.delenv("STORY", raising=False)
+    monkeypatch.delenv("REEL_EVERY_DAY", raising=False)
+    publish.log_post("work", "old", "old-reel", "reel")
+    publish.mark_pending_reel("work", "another", requests.Timeout())
+    folder = output_folder(tmp_path)
+    calls = []
+    monkeypatch.setattr(publish, "publish_story", lambda *a: calls.append("story"))
+    monkeypatch.setattr(publish, "publish_reel", lambda *a: calls.append("reel"))
+    assert publish.publish_extras(folder, "uid", "token", "https://media.test", "reel.mp4", "caption") is None
+    assert calls == ["story", "reel"]
+
+
+@pytest.mark.parametrize("failed_kind", ["story", "reel"])
+def test_one_extra_failure_does_not_skip_the_other(tmp_path, monkeypatch, failed_kind):
+    monkeypatch.setattr(publish, "ROOT", tmp_path)
+    folder = output_folder(tmp_path)
+    calls = []
+    def attempt(kind):
+        def run(*a):
+            calls.append(kind)
+            if kind == failed_kind:
+                raise requests.Timeout("request URL with secret must not be logged")
+        return run
+    monkeypatch.setattr(publish, "publish_story", attempt("story"))
+    monkeypatch.setattr(publish, "publish_reel", attempt("reel"))
+    assert publish.publish_extras(folder, "uid", "token", "https://media.test", "reel.mp4", "caption") == "extras_failed"
+    assert calls == ["story", "reel"]
+    pending = tmp_path / (failed_kind + "_pending/work/new.json")
+    assert json.loads(pending.read_text("utf-8"))["error"] == "Timeout"
+
+
+def test_finished_recovery_does_not_publish_or_host_again(tmp_path, monkeypatch):
+    monkeypatch.setattr(publish, "ROOT", tmp_path)
+    folder = output_folder(tmp_path)
+    for kind in ("carousel", "reel", "story"):
+        publish.log_post("work", "new", kind + "-id", kind)
+    def forbidden(*a, **k):
+        pytest.fail("already complete item must not make requests")
+    monkeypatch.setattr(publish, "creds", forbidden)
+    monkeypatch.setattr(publish, "host_images", forbidden)
+    publish.publish_extras_only(folder)
+
+
+def test_recovery_skips_successful_reel_and_publishes_only_story(tmp_path, monkeypatch):
+    monkeypatch.setattr(publish, "ROOT", tmp_path)
+    folder = output_folder(tmp_path)
+    publish.log_post("work", "new", "feed-id", "carousel")
+    publish.log_post("work", "new", "reel-id", "reel")
+    monkeypatch.setattr(publish, "creds", lambda k: ("uid", "token"))
+    monkeypatch.setattr(publish, "host_images", lambda *a: ["https://media.test/01.jpg"])
+    calls = []
+    monkeypatch.setattr(publish, "publish_story", lambda *a: calls.append("story"))
+    monkeypatch.setattr(publish, "publish_reel", lambda *a: pytest.fail("reel already published"))
+    assert publish.publish_extras_only(folder) is None
+    assert calls == ["story"]
+
+
+@pytest.mark.parametrize("known_container", [False, True])
+def test_story_uncertain_success_never_creates_a_duplicate(tmp_path, monkeypatch, known_container):
+    monkeypatch.setattr(publish, "ROOT", tmp_path)
+    monkeypatch.setattr(publish.time, "sleep", lambda _: None)
+    monkeypatch.setattr(publish, "wait_ready", lambda *a: None)
+    monkeypatch.setattr(publish, "container_status", lambda *a: "PUBLISHED")
+    if known_container:
+        publish.save_pending_story("work", "new", container_id="container-1")
+    calls = []
+    def post(path, tok, **data):
+        calls.append(path)
+        if path.endswith("/media"):
+            return {"id": "container-1"}
+        assert json.loads((tmp_path / "story_pending/work/new.json").read_text("utf-8"))["container_id"] == "container-1"
+        raise requests.Timeout()
+    monkeypatch.setattr(publish, "post", post)
+    publish.publish_story("uid", "token", "work", "new", "https://media.test/story.jpeg")
+    record = publish.posted_record("work", "new", "story")
+    assert record["media_id"] is None
+    assert record["container_id"] == "container-1"
+    assert calls == ([] if known_container else ["uid/media", "uid/media_publish"])
+    assert not (tmp_path / "story_pending/work/new.json").exists()
+    calls.clear()
+    publish.publish_story("uid", "token", "work", "new", "https://media.test/story.jpeg")
+    assert not calls
+
+
+def test_story_retry_reuses_ready_container(tmp_path, monkeypatch):
+    monkeypatch.setattr(publish, "ROOT", tmp_path)
+    publish.save_pending_story("work", "new", container_id="original")
+    publish.save_pending_story("work", "new", error=requests.Timeout())
+    monkeypatch.setattr(publish, "container_status", lambda *a: "FINISHED")
+    monkeypatch.setattr(publish, "wait_ready", lambda *a: None)
+    calls = []
+    def post(path, tok, **data):
+        calls.append((path, data))
+        return {"id": "story-id"}
+    monkeypatch.setattr(publish, "post", post)
+    assert publish.publish_story("uid", "token", "work", "new", "url") == "story-id"
+    assert calls == [("uid/media_publish", {"creation_id": "original"})]
+
+
+def test_unknown_story_status_blocks_new_publication(tmp_path, monkeypatch):
+    monkeypatch.setattr(publish, "ROOT", tmp_path)
+    publish.save_pending_story("work", "new", container_id="original")
+    monkeypatch.setattr(publish, "container_status", lambda *a: "UNKNOWN")
+    monkeypatch.setattr(publish, "post", lambda *a, **k: pytest.fail("must not publish"))
+    with pytest.raises(SystemExit, match="상태 불명"):
+        publish.publish_story("uid", "token", "work", "new", "url")
+
+
+def test_second_daily_run_repairs_today_without_consuming_next_post(tmp_path, monkeypatch):
+    import render, reel
+    monkeypatch.setattr(run_daily, "ROOT", tmp_path)
+    monkeypatch.setattr(publish, "ROOT", tmp_path)
+    content = tmp_path / "content/work"; content.mkdir(parents=True)
+    (content / "today.json").write_text('{"caption":"today caption"}', encoding="utf-8")
+    queue = tmp_path / "queue/work"; queue.mkdir(parents=True)
+    (queue / "next.json").write_text('{"caption":"next caption"}', encoding="utf-8")
+    media = {"id": "feed-id", "caption": "today caption\nextra text"}
+    monkeypatch.setattr(run_daily, "feed_today", lambda k: media)
+    calls = []
+    monkeypatch.setattr(render, "render", lambda path, b: calls.append(path.name) or tmp_path / "output/work/today")
+    monkeypatch.setattr(reel, "make_reel", lambda out: calls.append("render reel"))
+    def recover(out):
+        calls.append("recover extras")
+        publish.log_post("work", "today", "reel-id", "reel")
+        publish.log_post("work", "today", "story-id", "story")
+    monkeypatch.setattr(publish, "publish_extras_only", recover)
+    monkeypatch.setattr(publish, "publish", lambda *a: pytest.fail("must not publish feed again"))
+    run_daily.run_account("work", None, do_publish=True, skip_today=True)
+    assert calls == ["today.json", "render reel", "recover extras"]
+    assert (queue / "next.json").exists()
+    calls.clear()
+    run_daily.run_account("work", None, do_publish=True, skip_today=True)
+    assert calls == []

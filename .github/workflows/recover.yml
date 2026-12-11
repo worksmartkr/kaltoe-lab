@@ -1,0 +1,53 @@
+name: recover-missing-formats
+on:
+  workflow_dispatch:
+    inputs:
+      file:
+        description: "이미 게시한 문안 JSON — 누락 릴스·스토리만 복구"
+        required: true
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: kaltoe-publishing
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: |
+          pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk fonts-noto-color-emoji ffmpeg
+      - env:
+          INPUT_FILE: ${{ inputs.file }}
+          IG_WORK_USER_ID: ${{ secrets.IG_WORK_USER_ID }}
+          IG_WORK_TOKEN: ${{ secrets.IG_WORK_TOKEN }}
+          IMAGE_REPO_DIR: ${{ github.workspace }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IMAGE_BASE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+          GIT_AUTHOR_NAME: carousel-bot
+          GIT_AUTHOR_EMAIL: bot@users.noreply.github.com
+          GIT_COMMITTER_NAME: carousel-bot
+          GIT_COMMITTER_EMAIL: bot@users.noreply.github.com
+        run: |
+          python render.py "$INPUT_FILE"
+          out="output/$(basename "$(dirname "$INPUT_FILE")")/$(basename "$INPUT_FILE" .json)"
+          python reel.py "$out"
+          python publish.py "$out" --extras-only
+      - run: |
+          git config user.name carousel-bot
+          git config user.email bot@users.noreply.github.com
+          git add -A -- p images
+          if [ -d reel_pending ]; then git add -A -- reel_pending; fi
+          if [ -d story_pending ]; then git add -A -- story_pending; fi
+          if [ -f posted.jsonl ]; then git add posted.jsonl; fi
+          if ! git diff --cached --quiet; then
+            git commit -m "save missing format recovery"
+            git push
+          fi
+        if: always()
